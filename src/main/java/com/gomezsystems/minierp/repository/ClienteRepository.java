@@ -10,4 +10,7 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     // 🔥 El buscador del POS que armamos 🔥
     List<Cliente> findByTelefonoContainingOrNombreContainingIgnoreCase(String telefono, String nombre);
+
+    // Ordenado alfabéticamente para los selectores y el CRM
+    List<Cliente> findAllByOrderByNombreAsc();
 }

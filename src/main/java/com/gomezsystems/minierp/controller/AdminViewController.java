@@ -7,6 +7,7 @@ import com.gomezsystems.minierp.repository.EgresoRepository;
 import com.gomezsystems.minierp.repository.CorteZRepository;
 import com.gomezsystems.minierp.repository.VentaRepository;
 import com.gomezsystems.minierp.repository.SociaRepository;
+import com.gomezsystems.minierp.service.ClienteService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ public class AdminViewController {
     @Autowired private CitaRepository citaRepository;
     @Autowired private TratamientoRepository tratamientoRepository;
     @Autowired private ClienteRepository clienteRepository;
+    @Autowired private ClienteService clienteService;
     @Autowired private EgresoRepository egresoRepository;
     @Autowired private CorteZRepository corteZRepository;
     @Autowired private VentaRepository ventaRepository;
@@ -60,7 +62,7 @@ public class AdminViewController {
             model.addAttribute("socias", new ArrayList<>()); 
         }
         try { model.addAttribute("tratamientos", tratamientoRepository.findAll()); } catch (Exception e) { model.addAttribute("tratamientos", new ArrayList<>()); }
-        try { model.addAttribute("clientes", clienteRepository.findAll()); } catch (Exception e) { model.addAttribute("clientes", new ArrayList<>()); }
+        try { model.addAttribute("clientes", clienteService.listarClientesOrdenados()); } catch (Exception e) { model.addAttribute("clientes", new ArrayList<>()); }
         
         // TESORERÍA (Se agregan los faltantes)
         try { model.addAttribute("ventasTurno", ventaRepository.findByCierreAplicadoFalseOrderByFechaHoraDesc()); } catch (Exception e) { model.addAttribute("ventasTurno", new ArrayList<>()); }
@@ -87,7 +89,7 @@ public class AdminViewController {
         model.addAttribute("servicios", tratamientoRepository.findAll());
 
         try {
-            model.addAttribute("clientes", clienteRepository.findAll());
+            model.addAttribute("clientes", clienteService.listarClientesOrdenados());
         } catch (Exception e) {
             System.err.println("Aviso POS: Aún no hay clientes en la BD.");
             model.addAttribute("clientes", new ArrayList<>());

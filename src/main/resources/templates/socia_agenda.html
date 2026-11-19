@@ -899,6 +899,10 @@ let visitasKardexTemporal = [];
         document.getElementById('k-cli-id').value = id;
         document.getElementById('k-cli-nombre').value = nombre;
         document.getElementById('k-cli-telefono').value = btn.getAttribute('data-telefono') || '';
+        if (document.getElementById('k-cli-correo')) document.getElementById('k-cli-correo').value = btn.getAttribute('data-correo') || '';
+        if (document.getElementById('k-cli-cumple')) document.getElementById('k-cli-cumple').value = btn.getAttribute('data-cumpleanos') || '';
+        if (document.getElementById('k-cli-notas')) document.getElementById('k-cli-notas').value = btn.getAttribute('data-notas') || '';
+        if (document.getElementById('k-cli-hist')) document.getElementById('k-cli-hist').value = btn.getAttribute('data-historial') || '';
         document.getElementById('lblKardexNombre').innerText = "Cliente: " + nombre;
 
         // Poblar selector de socias en finanzas

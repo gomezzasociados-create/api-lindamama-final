@@ -749,26 +749,40 @@
         });
     }
 
+    function normalizarTextoPOS(str) {
+        return (str || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
     function buscarMixto() {
-        const q = document.getElementById('input-buscador').value.toLowerCase();
+        const rawVal = document.getElementById('input-buscador').value;
+        const q = normalizarTextoPOS(rawVal).trim();
         
         // 1. Filtrar servicios
         document.querySelectorAll('.item-grid-servicio').forEach(el => {
-            el.style.display = el.getAttribute('data-nombre-lower').includes(q) ? 'block' : 'none';
+            const nombreServ = normalizarTextoPOS(el.getAttribute('data-nombre-lower'));
+            el.style.display = (q.length === 0 || nombreServ.includes(q)) ? 'block' : 'none';
         });
 
-        // 2. Buscar clientes en la lista cargada
+        // 2. Buscar clientes en la lista cargada (funciona desde 1 sola letra o dígito)
         const listaBusquedaDiv = document.getElementById('lista-busqueda');
         listaBusquedaDiv.innerHTML = '';
 
-        if (q.length < 2) {
+        if (q.length < 1) {
             return;
         }
 
-        const clientesFiltrados = listaClientes.filter(c => 
-            (c.nombre && c.nombre.toLowerCase().includes(q)) || 
-            (c.telefono && c.telefono.includes(q))
-        );
+        const empiezan = [];
+        const contienen = [];
+        listaClientes.forEach(c => {
+            const nomNorm = normalizarTextoPOS(c.nombre);
+            const telNorm = (c.telefono || '').toString().toLowerCase();
+            if (nomNorm.startsWith(q)) {
+                empiezan.push(c);
+            } else if (nomNorm.includes(q) || telNorm.includes(q)) {
+                contienen.push(c);
+            }
+        });
+        const clientesFiltrados = [...empiezan, ...contienen];
 
         if (clientesFiltrados.length > 0) {
             clientesFiltrados.forEach(c => {
@@ -787,6 +801,7 @@
         document.getElementById('cliente-telefono').value = c.telefono || '';
         document.getElementById('cliente-correo').value = c.correo || '';
         document.getElementById('cliente-id').value = c.id || '';
+        document.getElementById('cliente-nombre').setAttribute('data-selected-nombre', c.nombre || '');
         
         document.getElementById('input-buscador').value = '';
         document.getElementById('lista-busqueda').innerHTML = '';
@@ -849,10 +864,19 @@
         btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Procesando...`;
 
         const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
+        const cliIdElem = document.getElementById('cliente-id');
+        const nombreOriginal = document.getElementById('cliente-nombre').getAttribute('data-selected-nombre') || '';
+        // Si seleccionó una clienta y no cambió manualmente su nombre a otra persona, enviamos su clienteId
+        const clienteIdSeleccionado = (cliIdElem && cliIdElem.value && (!nombreOriginal || nombreOriginal.trim().toLowerCase() === nombreCliente.toLowerCase()))
+            ? cliIdElem.value
+            : null;
+
         const venta = {
+            clienteId: clienteIdSeleccionado,
             nuevoClienteNombre: nombreCliente,
             nuevoClienteTelefono: document.getElementById('cliente-telefono').value.trim(),
             nuevoClienteCorreo: document.getElementById('cliente-correo').value.trim(),
+            nombreTratamiento: carrito.map(i => i.nombre).join(', '),
             totalPagado: carrito.reduce((sum, i) => sum + i.precio, 0),
             metodoPago: metodoPago,
             fechaHora: document.getElementById('fecha-servicio').value,

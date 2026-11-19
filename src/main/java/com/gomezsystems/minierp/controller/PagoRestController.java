@@ -15,6 +15,7 @@ import com.gomezsystems.minierp.model.Socia;
 import com.gomezsystems.minierp.model.Venta;
 import com.gomezsystems.minierp.repository.SociaRepository;
 import com.gomezsystems.minierp.repository.VentaRepository;
+import com.gomezsystems.minierp.service.ClienteService;
 import com.gomezsystems.minierp.service.WhatsappService;
 import com.mercadopago.exceptions.MPApiException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ public class PagoRestController {
 
     @Autowired
     private ClienteRepository clienteRepository;
+
+    @Autowired
+    private ClienteService clienteService;
 
     @Autowired
     private VentaRepository ventaRepository;
@@ -81,14 +85,8 @@ public class PagoRestController {
             String telefonoCli = (String) datos.getOrDefault("telefono", "");
             String emailCli = (String) datos.get("email");
 
-            // 3. REGISTRO DE CLIENTA EN CRM
-            Cliente clienteVenta = new Cliente();
-            clienteVenta.setNombre(nombreCli);
-            clienteVenta.setTelefono(telefonoCli);
-            if (emailCli != null && !emailCli.isEmpty()) {
-                clienteVenta.setCorreo(emailCli);
-            }
-            clienteVenta = clienteRepository.save(clienteVenta);
+            // 3. REGISTRO BLINDADO DE CLIENTA EN CRM (evita duplicados y actualiza ficha existente)
+            Cliente clienteVenta = clienteService.resolverORegistrarCliente(null, nombreCli, telefonoCli, emailCli);
 
             Socia sociaAsignada = null;
             if (sociaId != null) {

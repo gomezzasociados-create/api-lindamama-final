@@ -14,6 +14,7 @@ import com.gomezsystems.minierp.model.PaqueteComprado;
 import com.gomezsystems.minierp.repository.PaqueteCompradoRepository;
 import com.gomezsystems.minierp.repository.SociaRepository;
 import com.gomezsystems.minierp.repository.EgresoRepository;
+import com.gomezsystems.minierp.service.ClienteService;
 import com.gomezsystems.minierp.service.WhatsappService;
 
 import com.mercadopago.MercadoPagoConfig;
@@ -47,6 +48,9 @@ public class VentasRestController {
     private ClienteRepository clienteRepository;
 
     @Autowired
+    private ClienteService clienteService;
+
+    @Autowired
     private CorteZRepository corteZRepository;
 
     @Autowired
@@ -69,17 +73,7 @@ public class VentasRestController {
     // ==========================================
     @GetMapping("/buscar-cliente")
     public List<Cliente> buscarCliente(@RequestParam("query") String query) {
-        List<Cliente> todos = clienteRepository.findAll();
-        List<Cliente> filtrados = new ArrayList<>();
-        String q = query.toLowerCase();
-
-        for(Cliente c : todos) {
-            if((c.getNombre() != null && c.getNombre().toLowerCase().contains(q)) ||
-                    (c.getTelefono() != null && c.getTelefono().contains(q))) {
-                filtrados.add(c);
-            }
-        }
-        return filtrados;
+        return clienteService.buscarClientes(query);
     }
 
     // ==========================================
@@ -89,22 +83,23 @@ public class VentasRestController {
     @Transactional
     public String ventaDirecta(@RequestBody Map<String, Object> datos) {
         try {
-            // --- A. MANEJO DEL CLIENTE ---
-            Cliente clienteVenta = null;
-            String clienteIdStr = String.valueOf(datos.get("clienteId"));
-
-            if (clienteIdStr != null && !clienteIdStr.equals("null") && !clienteIdStr.isEmpty()) {
-                Long cId = Long.parseLong(clienteIdStr);
-                clienteVenta = clienteRepository.findById(cId).orElse(null);
+            // --- A. MANEJO BLINDADO DEL CLIENTE ---
+            Long cId = null;
+            Object clienteIdObj = datos.get("clienteId");
+            if (clienteIdObj != null) {
+                String clienteIdStr = String.valueOf(clienteIdObj).trim();
+                if (!clienteIdStr.isEmpty() && !clienteIdStr.equalsIgnoreCase("null")) {
+                    try {
+                        cId = Long.parseLong(clienteIdStr);
+                    } catch (NumberFormatException ignored) {}
+                }
             }
 
-            if (clienteVenta == null) {
-                clienteVenta = new Cliente();
-                clienteVenta.setNombre((String) datos.get("nuevoClienteNombre"));
-                clienteVenta.setTelefono((String) datos.get("nuevoClienteTelefono"));
-                clienteVenta.setCorreo((String) datos.get("nuevoClienteCorreo"));
-                clienteVenta = clienteRepository.save(clienteVenta);
-            }
+            String nuevoNombre = datos.get("nuevoClienteNombre") != null ? String.valueOf(datos.get("nuevoClienteNombre")) : null;
+            String nuevoTelefono = datos.get("nuevoClienteTelefono") != null ? String.valueOf(datos.get("nuevoClienteTelefono")) : null;
+            String nuevoCorreo = datos.get("nuevoClienteCorreo") != null ? String.valueOf(datos.get("nuevoClienteCorreo")) : null;
+
+            Cliente clienteVenta = clienteService.resolverORegistrarCliente(cId, nuevoNombre, nuevoTelefono, nuevoCorreo);
 
             // --- B. CREACIÓN DEL TICKET DE VENTA (Tesorería) ---
             Venta v = new Venta();
