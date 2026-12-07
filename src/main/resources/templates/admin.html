@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#d63384">
     <link rel="manifest" href="/manifest.json">
     <script src="/pwa-init.js"></script>
+    <script src="/offline-sync.js"></script>
     <script src="/instant-loader.js"></script>
     <title>Centro de Mando - Linda Mamá Spa</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -500,6 +501,7 @@
             <a class="navbar-brand" href="#"><i class="bi bi-stars me-1 text-info"></i>Linda Mamá <span class="d-none d-md-inline">| <span style="font-family: 'Poppins'; font-size: 1rem; color: var(--cyan-neon);">CENTRO DE MANDO</span></span></a>
 
             <div class="d-flex align-items-center gap-2">
+                <span id="offline-status-badge" class="badge px-2 py-1 d-inline-flex align-items-center gap-1" style="background: rgba(40, 167, 69, 0.2); color: #75f094; border: 1px solid #28a745;" onclick="if(typeof syncOfflineQueue==='function') syncOfflineQueue(false)" title="Estado de conexión y sincronización"><i class="bi bi-wifi"></i> En línea</span>
                 <span class="badge me-2" style="background: rgba(255,0,255,0.2); color: var(--fucsia-neon); border: 1px solid var(--fucsia-neon);" id="etiqueta-usuario"><i class="bi bi-person-circle"></i> ...</span>
                 <button class="btn btn-sm btn-outline-danger me-2" onclick="cerrarSesionAdmin()" style="font-size: 0.75rem; border-color: rgba(255,0,128,0.4); color: #ff55bb; background: rgba(255,0,128,0.05);"><i class="bi bi-box-arrow-right"></i> Salir</button>
                 <a href="/catalogo" class="btn btn-sm btn-outline-light btn-nav-top"><i class="bi bi-shop"></i> <span class="d-none d-md-inline">Web</span></a>
@@ -529,7 +531,7 @@
                         Panel de Control Principal
                         <i class="bi bi-volume-up-fill text-warning ms-2 fs-5" style="cursor:pointer;" onclick="reproducirVozInstruccion('Bienvenida al Centro de Mando. Aquí tienes una visión general de la facturación, el efectivo disponible en caja y las reservas pendientes de hoy.')"></i>
                     </h4>
-                    <span class="badge bg-fucsia-contrast px-3 py-2 text-white" style="animation: latido 2s infinite; border: 1px solid var(--fucsia-neon);">🔥 SISTEMA EN LÍNEA</span>
+                    <span id="dash-online-badge" class="badge bg-fucsia-contrast px-3 py-2 text-white" style="animation: latido 2s infinite; border: 1px solid var(--fucsia-neon);">🔥 SISTEMA EN LÍNEA</span>
                 </div>
                 
                 <div class="row g-3 g-md-4 mb-4">
@@ -3434,7 +3436,22 @@ function limpiarFormKardex() {
     // ==========================================
     let modalReagendar;
     function abrirModalReagendar(id) { reproducirClick(); document.getElementById('reagendarCitaId').value = id; modalReagendar = new bootstrap.Modal(document.getElementById('modalReagendar')); modalReagendar.show(); }
-    function ejecutarReagendamiento(event) { activarEfectoWaooo(event); const id = document.getElementById('reagendarCitaId').value; const fecha = document.getElementById('nuevaFechaInput').value; if(!fecha) return alert("Selecciona fecha"); setTimeout(() => fetch(`/api/admin/citas/reagendar/${id}?nuevaFecha=${fecha}`, {method:'POST'}).then(res => { if(res.ok) window.location.reload(); else alert("Error al reagendar"); }), 800); }
+    function ejecutarReagendamiento(event) {
+        activarEfectoWaooo(event);
+        const id = document.getElementById('reagendarCitaId').value;
+        const fecha = document.getElementById('nuevaFechaInput').value;
+        if(!fecha) return alert("Selecciona fecha");
+        setTimeout(() => fetch(`/api/admin/citas/reagendar/${id}?nuevaFecha=${fecha}`, {method:'POST'}).then(res => {
+            if(res.ok) {
+                if (res.headers.get('X-Offline-Queued') === 'true' || !navigator.onLine) {
+                    if (modalReagendar) modalReagendar.hide();
+                    if (window.adminFullCalendar) window.adminFullCalendar.refetchEvents();
+                } else {
+                    window.location.reload();
+                }
+            } else alert("Error al reagendar");
+        }), 800);
+    }
     function confirmarCita(id) { 
         sfxWaooo.currentTime = 0; 
         sfxWaooo.play().catch(()=>{}); 
@@ -3442,7 +3459,11 @@ function limpiarFormKardex() {
             fetch('/api/admin/citas/confirmar/'+id, {method:'POST'})
                 .then(res => {
                     if(res.ok) {
-                        window.location.reload();
+                        if (res.headers.get('X-Offline-Queued') === 'true' || !navigator.onLine) {
+                            if (window.adminFullCalendar) window.adminFullCalendar.refetchEvents();
+                        } else {
+                            window.location.reload();
+                        }
                     } else {
                         alert("⚠️ Error en el servidor al confirmar la cita.");
                     }
@@ -3450,7 +3471,18 @@ function limpiarFormKardex() {
                 .catch(() => alert("❌ Error de comunicación con el servidor.")); 
         } 
     }
-    function cancelarCita(id) { reproducirError(); if(confirm("¿Eliminar cita definitivamente?")) { fetch('/api/admin/citas/cancelar/'+id, {method:'POST'}).then(()=>window.location.reload()); } }
+    function cancelarCita(id) {
+        reproducirError();
+        if(confirm("¿Eliminar cita definitivamente?")) {
+            fetch('/api/admin/citas/cancelar/'+id, {method:'POST'}).then(res => {
+                if (res && (res.headers.get('X-Offline-Queued') === 'true' || !navigator.onLine)) {
+                    if (window.adminFullCalendar) window.adminFullCalendar.refetchEvents();
+                } else {
+                    window.location.reload();
+                }
+            });
+        }
+    }
 
     window.filtrarCitasVista = function(tipo, btn) {
         if(typeof reproducirClick === 'function') reproducirClick();
@@ -4004,7 +4036,9 @@ function limpiarFormKardex() {
                 if (window.adminFullCalendar) {
                     window.adminFullCalendar.refetchEvents();
                 }
-                window.location.reload();
+                if (res.headers.get('X-Offline-Queued') !== 'true' && navigator.onLine) {
+                    window.location.reload();
+                }
             } else {
                 if (typeof reproducirError === 'function') reproducirError();
                 alert("⚠️ Error en el servidor al agendar la cita.");

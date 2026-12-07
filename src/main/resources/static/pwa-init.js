@@ -2,13 +2,8 @@
 if ('caches' in window) {
   caches.keys().then(keys => {
     keys.forEach(k => {
-      if (k !== 'spa-pwa-cache-v15') {
+      if (k !== 'spa-pwa-cache-v16' && k !== 'spa-api-cache-v16') {
         caches.delete(k);
-      } else {
-        caches.open(k).then(c => {
-          c.delete('/admin');
-          c.delete('/pos');
-        });
       }
     });
   }).catch(() => {});

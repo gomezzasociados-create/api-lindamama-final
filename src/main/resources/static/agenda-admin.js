@@ -86,7 +86,8 @@ window.initAgendaCalendar = function() {
                                 const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
 
                                 const cliNombre = c.cliente ? c.cliente.nombre : 'Cliente General';
-                                const title = `${cliNombre} (${c.nombreTratamiento || 'Servicio'})`;
+                                const pendingPrefix = c._offlinePending ? '⏳ ' : '';
+                                const title = `${pendingPrefix}${cliNombre} (${c.nombreTratamiento || 'Servicio'})`;
 
                                 let color = '#ff00ff';
                                 const state = (c.estado || '').toUpperCase();
@@ -123,6 +124,7 @@ window.initAgendaCalendar = function() {
             });
 
             adminFullCalendar.render();
+            window.adminFullCalendar = adminFullCalendar;
         } else {
             adminFullCalendar.refetchEvents();
             adminFullCalendar.updateSize();
@@ -229,7 +231,13 @@ window.confirmarCitaDesdeCalendarAgenda = function() {
     } else {
         fetch('/api/admin/citas/confirmar/' + id, {method: 'POST'})
             .then(res => {
-                if (res.ok) window.location.reload();
+                if (res.ok) {
+                    if (res.headers.get('X-Offline-Queued') === 'true' || !navigator.onLine) {
+                        if (adminFullCalendar) adminFullCalendar.refetchEvents();
+                    } else {
+                        window.location.reload();
+                    }
+                }
                 else alert("Error al confirmar cita");
             });
     }
@@ -243,7 +251,13 @@ window.cancelarCitaDesdeCalendarAgenda = function() {
     } else {
         fetch('/api/admin/citas/cancelar/' + id, {method: 'POST'})
             .then(res => {
-                if (res.ok) window.location.reload();
+                if (res.ok) {
+                    if (res.headers.get('X-Offline-Queued') === 'true' || !navigator.onLine) {
+                        if (adminFullCalendar) adminFullCalendar.refetchEvents();
+                    } else {
+                        window.location.reload();
+                    }
+                }
                 else alert("Error al cancelar cita");
             });
     }
