@@ -1722,6 +1722,11 @@
                                         <i class="bi bi-music-note-beamed me-1"></i> Música / Radio
                                     </button>
                                 </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-2" data-bs-toggle="pill" data-bs-target="#livi-sub-fondos" type="button" onclick="cargarFondosLivi()">
+                                        <i class="bi bi-image-fill me-1"></i> Fondos (Img/Video)
+                                    </button>
+                                </li>
                             </ul>
 
                             <div class="tab-content">
@@ -1877,6 +1882,49 @@
                                                 </div>
                                                 <div id="livi-radio-playlist" class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
                                                     <div class="text-white-50 small">Cargando pistas...</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SUB-TAB 4: FONDOS DE LOS MODOS (IMAGEN O VIDEO) -->
+                                <div class="tab-pane fade" id="livi-sub-fondos" role="tabpanel">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-6">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.22);">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="small fw-bold text-info"><i class="bi bi-stars me-1"></i> Fondo Modo Normal (Salón)</span>
+                                                    <span id="livi-bg-status-normal" class="badge bg-secondary">Por defecto</span>
+                                                </div>
+                                                <p class="text-white-50 small mb-2">Sube una foto o video en loop para cuando Livi atiende clientes normalmente.</p>
+                                                <input type="file" id="livi-bg-file-normal" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" accept="image/*,video/*">
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-sm btn-info text-dark fw-bold flex-fill" onclick="subirFondoModoLivi('normal')">
+                                                        <i class="bi bi-upload me-1"></i> Aplicar en TV
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-secondary" onclick="restaurarFondoModoLivi('normal')" title="Restaurar por defecto">
+                                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,0,255,0.25);">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="small fw-bold text-warning"><i class="bi bi-disc-fill me-1"></i> Fondo Modo Loco / DJ</span>
+                                                    <span id="livi-bg-status-crazy" class="badge bg-secondary">Por defecto</span>
+                                                </div>
+                                                <p class="text-white-50 small mb-2">Sube una imagen o video de fiesta/discoteca para cuando Livi activa el Modo Loco con su consola DJ.</p>
+                                                <input type="file" id="livi-bg-file-crazy" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" accept="image/*,video/*">
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-sm btn-warning text-dark fw-bold flex-fill" onclick="subirFondoModoLivi('crazy')">
+                                                        <i class="bi bi-upload me-1"></i> Aplicar en TV
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-secondary" onclick="restaurarFondoModoLivi('crazy')" title="Restaurar por defecto">
+                                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -2108,6 +2156,46 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ enabled })
             });
+        }
+
+        async function cargarFondosLivi() {
+            try {
+                const res = await fetch('/api/livi/backgrounds');
+                if (!res.ok) return;
+                renderFondosStatusLivi(await res.json());
+            } catch (ignored) {}
+        }
+
+        function renderFondosStatusLivi(bgs) {
+            ['normal', 'crazy'].forEach(mode => {
+                const badge = document.getElementById('livi-bg-status-' + mode);
+                if (!badge) return;
+                const entry = bgs && bgs[mode];
+                if (entry && entry.url) {
+                    badge.className = 'badge bg-success';
+                    badge.textContent = entry.type === 'video' ? 'Video activo' : 'Imagen activa';
+                } else {
+                    badge.className = 'badge bg-secondary';
+                    badge.textContent = 'Por defecto';
+                }
+            });
+        }
+
+        async function subirFondoModoLivi(mode) {
+            const inp = document.getElementById('livi-bg-file-' + mode);
+            if (!inp || !inp.files || !inp.files[0]) { alert('Selecciona una imagen o video primero.'); return; }
+            const fd = new FormData();
+            fd.append('file', inp.files[0]);
+            const res = await fetch('/api/livi/backgrounds/' + encodeURIComponent(mode), { method: 'POST', body: fd });
+            if (res.ok) {
+                inp.value = '';
+                renderFondosStatusLivi(await res.json());
+            }
+        }
+
+        async function restaurarFondoModoLivi(mode) {
+            const res = await fetch('/api/livi/backgrounds/' + encodeURIComponent(mode), { method: 'DELETE' });
+            if (res.ok) renderFondosStatusLivi(await res.json());
         }
 
         async function cargarGestosLivi() {
