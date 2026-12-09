@@ -521,6 +521,7 @@
             <li class="nav-item"><button class="nav-link" id="socias-tab" data-bs-toggle="tab" data-bs-target="#socias" type="button" onclick="reproducirClick(); if(typeof cargarSocias==='function') cargarSocias();"><i class="bi bi-person-badge me-2 text-primary"></i>Gestión de Socias</button></li>
             <li class="nav-item"><button class="nav-link" id="ebitda-tab" data-bs-toggle="tab" data-bs-target="#ebitda" type="button" onclick="reproducirClick(); if(typeof initEbitdaReport==='function') initEbitdaReport();"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Análisis EBITDA</button></li>
             <li class="nav-item"><button class="nav-link" id="contrasenas-tab" data-bs-toggle="tab" data-bs-target="#contrasenas" type="button" onclick="reproducirClick(); if(typeof cargarModuloContrasenas==='function') cargarModuloContrasenas();"><i class="bi bi-key-fill me-2 text-warning"></i>Contraseñas</button></li>
+            <li class="nav-item"><button class="nav-link" id="livi-ai-tab" data-bs-toggle="tab" data-bs-target="#livi-ai" type="button" onclick="reproducirClick(); if(typeof checkLiviAuth==='function') checkLiviAuth();"><i class="bi bi-robot me-2 text-info"></i>Livi AI</button></li>
         </ul>
 
         <div class="tab-content" id="adminTabsContent">
@@ -1598,8 +1599,224 @@
                 </div>
             </div>
 
+            <!-- PESTAÑA LIVI AI (ASISTENTE ADMIN + CONTROL TÓTEM) -->
+            <div class="tab-pane fade" id="livi-ai" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: var(--cyan-neon);">
+                            <i class="bi bi-robot me-2"></i>Livi AI — Centro de Mando del Anfitrión
+                        </h4>
+                        <small class="text-white-50">Acceso total protegido a la app, base de datos y almacenamiento del spa</small>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="/livi/" target="_blank" class="btn btn-info fw-bold text-dark">
+                            <i class="bi bi-display me-1"></i> Abrir Tótem Livi (TV)
+                        </a>
+                        <a href="/livi/admin" target="_blank" class="btn btn-outline-warning fw-bold">
+                            <i class="bi bi-controller me-1"></i> Control Remoto 3D
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- COLUMNA 1: LIVI ADMIN (VOZ + TEXTO CON ACCESO TOTAL) -->
+                    <div class="col-12 col-lg-7">
+                        <div class="grid-card p-4 h-100" style="border-left: 4px solid var(--cyan-neon) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                <h5 class="fw-bold m-0 text-white"><i class="bi bi-mic-fill text-info me-2"></i>Hablar o Escribir a Livi (Modo Admin)</h5>
+                                <span id="livi-auth-badge" class="badge bg-secondary">Verificando sesión...</span>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label text-white-50 small mb-1">PIN de Seguridad Admin (si no hay sesión activa)</label>
+                                    <input type="password" id="livi-admin-pin" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="PIN Admin (ej. 777777)">
+                                </div>
+                                <div class="col-12 col-sm-6 d-flex align-items-end">
+                                    <div class="form-check form-switch text-white">
+                                        <input class="form-check-input" type="checkbox" id="livi-speak-totem">
+                                        <label class="form-check-label small" for="livi-speak-totem">También decirlo en el Tótem (TV)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="input-group mb-3">
+                                <button class="btn btn-outline-info" type="button" id="btn-livi-mic" onclick="toggleLiviMic()" title="Hablar por micrófono">
+                                    <i class="bi bi-mic-fill"></i> Voz
+                                </button>
+                                <input type="text" id="livi-admin-input" class="form-control bg-dark text-white border-info" placeholder="Ej: 'Resumen de ventas hoy', 'Lista citas', 'Cambia precio de Masaje Dorsal a 18990', 'Lista archivos'..." onkeydown="if(event.key==='Enter') enviarOrdenLivi()">
+                                <button class="btn btn-info fw-bold text-dark" type="button" onclick="enviarOrdenLivi()">
+                                    <i class="bi bi-send-fill me-1"></i> Enviar
+                                </button>
+                            </div>
+
+                            <div id="livi-confirm-box" class="alert alert-warning d-none mb-3">
+                                <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Confirmación Requerida</div>
+                                <div id="livi-confirm-text" class="small mb-2"></div>
+                                <button class="btn btn-sm btn-danger fw-bold me-2" onclick="confirmarAccionLivi(true)">Confirmar y Ejecutar</button>
+                                <button class="btn btn-sm btn-secondary" onclick="confirmarAccionLivi(false)">Cancelar</button>
+                            </div>
+
+                            <div id="livi-response-box" class="p-3 rounded" style="background: rgba(0,0,0,0.45); border: 1px solid rgba(0,229,255,0.25); min-height: 170px;">
+                                <div class="text-white-50 small">Aquí aparecerán las respuestas y datos de Livi...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA 2: HABLAR DIRECTO EN EL TÓTEM (TELE) -->
+                    <div class="col-12 col-lg-5">
+                        <div class="grid-card p-4 h-100" style="border-left: 4px solid var(--fucsia-neon) !important;">
+                            <h5 class="fw-bold mb-3 text-white"><i class="bi bi-broadcast text-warning me-2"></i>Hablar en el Tótem (Tele)</h5>
+                            <p class="text-white-50 small">Lo que escribas aquí lo dirá Livi en voz alta en la pantalla del spa al instante.</p>
+
+                            <div class="mb-3">
+                                <textarea id="livi-totem-speech" class="form-control bg-dark text-white border-secondary" rows="3" placeholder="Ej: ¡Bienvenida a Linda Mamá Spa! Hoy tenemos 20% en Limpieza Facial..."></textarea>
+                            </div>
+
+                            <div class="d-flex gap-2 mb-3 flex-wrap">
+                                <button class="btn btn-sm btn-outline-light" onclick="enviarVozTotem('HAPPY')">😊 Feliz</button>
+                                <button class="btn btn-sm btn-outline-light" onclick="enviarVozTotem('LOVE_IT')">😍 Encantada</button>
+                                <button class="btn btn-sm btn-outline-light" onclick="enviarVozTotem('SURPRISED')">🤩 Sorpresa</button>
+                                <button class="btn btn-sm btn-outline-light" onclick="enviarVozTotem('WINK_TONGUE')">😜 Guiño</button>
+                            </div>
+
+                            <button class="btn btn-warning w-100 fw-bold text-dark" onclick="enviarVozTotem('HAPPY')">
+                                <i class="bi bi-volume-up-fill me-1"></i> DECIR EN EL TÓTEM AHORA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
+
+    <script>
+        let liviPendingToken = null;
+        let liviRecognition = null;
+
+        async function checkLiviAuth() {
+            const badge = document.getElementById('livi-auth-badge');
+            const pin = document.getElementById('livi-admin-pin')?.value || '';
+            try {
+                const res = await fetch('/api/admin/livi/auth-check', {
+                    headers: pin ? { 'X-Admin-Pin': pin } : {}
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    badge.className = 'badge bg-success';
+                    badge.textContent = 'Autorizado: ' + (data.adminUser || 'Admin');
+                } else {
+                    badge.className = 'badge bg-warning text-dark';
+                    badge.textContent = 'Ingresa tu PIN Admin';
+                }
+            } catch (e) {
+                badge.className = 'badge bg-danger';
+                badge.textContent = 'Sin conexión';
+            }
+        }
+
+        function toggleLiviMic() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                alert('Tu navegador no soporta reconocimiento de voz. Escribe tu orden en el campo de texto.');
+                return;
+            }
+            if (liviRecognition) {
+                liviRecognition.stop();
+                liviRecognition = null;
+                return;
+            }
+            liviRecognition = new SR();
+            liviRecognition.lang = 'es-CL';
+            liviRecognition.interimResults = false;
+            const btn = document.getElementById('btn-livi-mic');
+            btn.classList.replace('btn-outline-info', 'btn-danger');
+            liviRecognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                document.getElementById('livi-admin-input').value = text;
+                enviarOrdenLivi();
+            };
+            liviRecognition.onend = () => {
+                btn.classList.replace('btn-danger', 'btn-outline-info');
+                liviRecognition = null;
+            };
+            liviRecognition.start();
+        }
+
+        async function enviarOrdenLivi() {
+            const input = document.getElementById('livi-admin-input');
+            const box = document.getElementById('livi-response-box');
+            const confirmBox = document.getElementById('livi-confirm-box');
+            const pin = document.getElementById('livi-admin-pin')?.value || '';
+            const speakOnTotem = document.getElementById('livi-speak-totem')?.checked || false;
+            const instruction = input.value.trim();
+            if (!instruction) return;
+
+            box.innerHTML = '<div class="text-info">Consultando a Livi...</div>';
+            confirmBox.classList.add('d-none');
+            liviPendingToken = null;
+
+            try {
+                const res = await fetch('/api/admin/livi/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-Admin-Pin': pin } : {}) },
+                    body: JSON.stringify({ instruction, speakOnTotem, pin })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    box.innerHTML = '<div class="text-danger fw-bold">' + (data.error || 'No autorizado') + '</div>';
+                    return;
+                }
+                renderLiviResponse(data);
+            } catch (err) {
+                box.innerHTML = '<div class="text-danger">Error de comunicación con Livi: ' + err.message + '</div>';
+            }
+        }
+
+        async function confirmarAccionLivi(aceptar) {
+            const confirmBox = document.getElementById('livi-confirm-box');
+            confirmBox.classList.add('d-none');
+            if (!aceptar || !liviPendingToken) {
+                liviPendingToken = null;
+                return;
+            }
+            const pin = document.getElementById('livi-admin-pin')?.value || '';
+            const res = await fetch('/api/admin/livi/confirm', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-Admin-Pin': pin } : {}) },
+                body: JSON.stringify({ token: liviPendingToken, pin })
+            });
+            const data = await res.json();
+            liviPendingToken = null;
+            renderLiviResponse(data);
+        }
+
+        function renderLiviResponse(data) {
+            const box = document.getElementById('livi-response-box');
+            const confirmBox = document.getElementById('livi-confirm-box');
+            if (data.requiresConfirmation && data.pendingToken) {
+                liviPendingToken = data.pendingToken;
+                document.getElementById('livi-confirm-text').textContent = data.confirmSummary || data.reply;
+                confirmBox.classList.remove('d-none');
+            }
+            let html = '<div class="fw-bold text-info mb-2">' + (data.reply || '') + '</div>';
+            if (data.data !== null && data.data !== undefined) {
+                html += '<pre class="text-white-50 small mb-0" style="max-height:240px; overflow:auto;">'
+                      + JSON.stringify(data.data, null, 2) + '</pre>';
+            }
+            box.innerHTML = html;
+        }
+
+        async function enviarVozTotem(emotion) {
+            const texto = document.getElementById('livi-totem-speech').value.trim();
+            await fetch('/api/admin/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: texto || null, emotion: emotion || 'HAPPY' })
+            });
+        }
+    </script>
 
     <div class="modal fade" id="modalKardex" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
