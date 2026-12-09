@@ -3253,5 +3253,206 @@
     </div>
 </div>
 
+<!-- ========================================================= -->
+<!-- TEMATICA NAVIDENA LINDA MAMA SPA (LUCES, NIEVE, BOLITAS, GORRITOS) -->
+<!-- ========================================================= -->
+<style>
+    .xmas-lights-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 34px;
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-start;
+        pointer-events: none;
+        z-index: 9990;
+        overflow: hidden;
+    }
+    .xmas-lights-bar::before {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, rgba(255,215,0,0.45), rgba(0,229,255,0.45), rgba(255,0,255,0.45));
+    }
+    .xmas-bulb {
+        width: 12px;
+        height: 18px;
+        border-radius: 50% 50% 60% 60%;
+        margin-top: 6px;
+        position: relative;
+        animation: xmasTwinkle 1.6s infinite alternate ease-in-out;
+    }
+    .xmas-bulb::before {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: 3px;
+        width: 6px;
+        height: 5px;
+        background: #2b2b2b;
+        border-radius: 2px;
+    }
+    .xmas-bulb.red { background: #ff2e4c; box-shadow: 0 0 14px #ff2e4c; }
+    .xmas-bulb.gold { background: #ffd700; box-shadow: 0 0 14px #ffd700; animation-delay: 0.4s; }
+    .xmas-bulb.green { background: #22e58b; box-shadow: 0 0 14px #22e58b; animation-delay: 0.8s; }
+    .xmas-bulb.pink { background: #ff4dff; box-shadow: 0 0 14px #ff4dff; animation-delay: 1.2s; }
+    @keyframes xmasTwinkle {
+        0% { opacity: 0.45; transform: scale(0.92); }
+        100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .xmas-ornaments {
+        position: fixed;
+        top: 28px;
+        left: 0;
+        width: 100%;
+        pointer-events: none;
+        z-index: 9988;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 14px;
+    }
+    .xmas-bauble-hang {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform-origin: top center;
+        animation: xmasSwing 3.8s ease-in-out infinite alternate;
+    }
+    .xmas-bauble-string {
+        width: 2px;
+        height: 28px;
+        background: rgba(255, 215, 0, 0.7);
+    }
+    .xmas-bauble-ball {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        box-shadow: 0 0 18px currentColor;
+        position: relative;
+    }
+    .xmas-bauble-ball::after {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 6px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.7);
+    }
+    @keyframes xmasSwing {
+        0% { transform: rotate(-6deg); }
+        100% { transform: rotate(6deg); }
+    }
+
+    #xmas-snow-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 9985;
+    }
+
+    .card-servicio-wrapper {
+        position: relative;
+    }
+    .xmas-card-hat {
+        position: absolute;
+        top: -20px;
+        left: -12px;
+        width: 52px;
+        height: 46px;
+        pointer-events: none;
+        z-index: 20;
+        transform: rotate(-16deg);
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+    }
+</style>
+
+<canvas id="xmas-snow-canvas"></canvas>
+<div class="xmas-lights-bar" id="xmas-lights-bar"></div>
+<div class="xmas-ornaments">
+    <div class="xmas-bauble-hang">
+        <div class="xmas-bauble-string"></div>
+        <div class="xmas-bauble-ball" style="background: radial-gradient(circle at 30% 30%, #ff7a90, #c8102e); color: #ff2e4c;"></div>
+    </div>
+    <div class="xmas-bauble-hang" style="animation-delay: 0.7s;">
+        <div class="xmas-bauble-string" style="height: 40px;"></div>
+        <div class="xmas-bauble-ball" style="background: radial-gradient(circle at 30% 30%, #fff099, #d49b00); color: #ffd700;"></div>
+    </div>
+</div>
+
+<script>
+    (function initNavidadCatalogo() {
+        const bar = document.getElementById('xmas-lights-bar');
+        if (bar) {
+            const colors = ['red', 'gold', 'green', 'pink'];
+            const count = Math.max(14, Math.floor(window.innerWidth / 44));
+            for (let i = 0; i < count; i++) {
+                const b = document.createElement('div');
+                b.className = 'xmas-bulb ' + colors[i % colors.length];
+                bar.appendChild(b);
+            }
+        }
+
+        const hatSvg = '<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M10 40 C16 14, 34 6, 52 16 C44 20, 42 30, 44 40 Z" fill="#d91b2a" stroke="#990d1a" stroke-width="2"/>' +
+            '<rect x="6" y="36" width="42" height="11" rx="5.5" fill="#ffffff"/>' +
+            '<circle cx="53" cy="17" r="6" fill="#ffffff"/>' +
+            '</svg>';
+        document.querySelectorAll('.card-servicio-wrapper').forEach(wrapper => {
+            if (!wrapper.querySelector('.xmas-card-hat')) {
+                const hat = document.createElement('div');
+                hat.className = 'xmas-card-hat';
+                hat.innerHTML = hatSvg;
+                wrapper.appendChild(hat);
+            }
+        });
+
+        const canvas = document.getElementById('xmas-snow-canvas');
+        if (canvas && canvas.getContext) {
+            const ctx = canvas.getContext('2d');
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+            const flakes = Array.from({ length: 55 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: 1.5 + Math.random() * 3.2,
+                vy: 0.7 + Math.random() * 1.4,
+                vx: (Math.random() - 0.5) * 0.6,
+                a: 0.45 + Math.random() * 0.5
+            }));
+            function drawSnow() {
+                ctx.clearRect(0, 0, w, h);
+                for (const f of flakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + f.a + ')';
+                    ctx.fill();
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+                    if (f.x > w + 6) f.x = -6;
+                    if (f.x < -6) f.x = w + 6;
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+    })();
+</script>
+
 </body>
 </html>
