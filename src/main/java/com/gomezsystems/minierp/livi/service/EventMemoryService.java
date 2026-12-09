@@ -33,7 +33,7 @@ public class EventMemoryService {
     public EventMemoryService(
             @Value("${robot.name:LIVI}") String robotName,
             @Value("${robot.event-name:Gomez Systems Innovation Night}") String eventName,
-            @Value("${robot.system-prompt}") String systemPrompt,
+            @Value("${robot.system-prompt:Eres LIVI, el anfitrión robótico de gala y experto asesor de Linda Mamá Spa en Antofagasta.}") String systemPrompt,
             @Value("${robot.welcome-cooldown-seconds:18}") long cooldownSeconds
     ) {
         this.robotName = new AtomicReference<>(robotName);
