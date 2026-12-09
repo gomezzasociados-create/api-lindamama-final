@@ -3441,6 +3441,17 @@
         height: 18px;
         filter: drop-shadow(0 0 4px rgba(255, 225, 160, 0.9));
     }
+    .xmas-luxury-hat {
+        position: absolute;
+        top: -28px;
+        left: -14px;
+        width: 60px;
+        height: 52px;
+        pointer-events: none;
+        z-index: 25;
+        transform: rotate(-16deg);
+        filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(255, 190, 220, 0.45));
+    }
 </style>
 
 <div class="xmas-luxury-aurora"></div>
@@ -3573,6 +3584,14 @@
             '<line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>' +
             '<line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>' +
             '<circle cx="12" cy="12" r="2.2" fill="#fff3d1" stroke="none"/></svg>';
+        const luxuryHatSvg = '<svg viewBox="0 0 72 62" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><linearGradient id="hatLux" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#ff4d88"/><stop offset="55%" stop-color="#d91b4a"/><stop offset="100%" stop-color="#8a0d2e"/>' +
+            '</linearGradient></defs>' +
+            '<path d="M12 45 C18 14, 38 4, 59 16 C50 21, 47 32, 49 45 Z" fill="url(#hatLux)" stroke="#ffe5a3" stroke-width="1.4"/>' +
+            '<rect x="7" y="40" width="46" height="12" rx="6" fill="#ffffff" stroke="#ffe8c2" stroke-width="1"/>' +
+            '<circle cx="60" cy="17" r="7" fill="#ffffff" stroke="#ffe8c2" stroke-width="1"/>' +
+            '</svg>';
 
         document.querySelectorAll('.card-servicio-wrapper').forEach(wrapper => {
             if (!wrapper.querySelector('.xmas-snow-cap-card')) {
@@ -3580,6 +3599,12 @@
                 cap.className = 'xmas-snow-cap-card';
                 cap.innerHTML = snowPileCardSvg;
                 wrapper.appendChild(cap);
+            }
+            if (!wrapper.querySelector('.xmas-luxury-hat')) {
+                const hat = document.createElement('div');
+                hat.className = 'xmas-luxury-hat';
+                hat.innerHTML = luxuryHatSvg;
+                wrapper.appendChild(hat);
             }
             if (!wrapper.querySelector('.xmas-luxury-crest')) {
                 const crest = document.createElement('div');
