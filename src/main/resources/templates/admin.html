@@ -1684,80 +1684,201 @@
                         </div>
                     </div>
 
-                    <!-- FILA INFERIOR: CONTROL REMOTO NATIVO DEL SISTEMA DEL SPA (RESPONSIVO MÓVIL) -->
+                    <!-- FILA INFERIOR: CONTROL REMOTO COMPLETO DEL SPA (RESPONSIVO MÓVIL) -->
                     <div class="col-12" id="livi-remote-card">
                         <div class="grid-card p-3 p-md-4" style="border-left: 4px solid var(--cyan-neon) !important;">
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                                 <div>
                                     <h5 class="fw-bold m-0 text-white">
-                                        <i class="bi bi-controller text-warning me-2"></i>Control Remoto de Livi
+                                        <i class="bi bi-controller text-warning me-2"></i>Control Remoto Completo de Livi
                                     </h5>
                                     <small class="text-white-50" id="livi-remote-telemetry">Listo para controlar el tótem en tiempo real</small>
                                 </div>
-                                <div class="form-check form-switch text-white">
-                                    <input class="form-check-input" type="checkbox" id="livi-manual-mode" onchange="toggleLiviManualMode(this.checked)">
-                                    <label class="form-check-label small fw-bold" for="livi-manual-mode">Modo Manual (Pausar IA)</label>
+                                <div class="d-flex align-items-center gap-3 flex-wrap">
+                                    <div class="form-check form-switch text-white m-0">
+                                        <input class="form-check-input" type="checkbox" id="livi-manual-mode" onchange="toggleLiviManualMode(this.checked)">
+                                        <label class="form-check-label small fw-bold" for="livi-manual-mode">Modo Manual (Pausar IA)</label>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="ocultarPromoTv()">
+                                        <i class="bi bi-eye-slash me-1"></i> Limpiar TV
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="row g-3">
-                                <!-- BLOQUE 1: MIRADA OCULAR -->
-                                <div class="col-12 col-md-4">
-                                    <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.2);">
-                                        <div class="small fw-bold text-info mb-2 text-center"><i class="bi bi-eye-fill me-1"></i> Dirección de Mirada</div>
-                                        <div class="d-grid gap-2 mx-auto" style="grid-template-columns: repeat(3, 1fr); max-width: 190px;">
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.8, 0.7)">↖</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0, 0.8)">↑</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.8, 0.7)">↗</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.9, 0)">←</button>
-                                            <button class="btn btn-sm btn-info text-dark fw-bold" onclick="moverMiradaLivi(0, 0)">•</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.9, 0)">→</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.8, -0.7)">↙</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0, -0.8)">↓</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.8, -0.7)">↘</button>
+                            <!-- SUB-PESTAÑAS ORDENADAS PARA MÓVIL -->
+                            <ul class="nav nav-pills nav-fill gap-2 mb-3" id="liviRemoteSubTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active btn-sm py-2" data-bs-toggle="pill" data-bs-target="#livi-sub-expresiones" type="button">
+                                        <i class="bi bi-emoji-smile me-1"></i> Mirada y Gestos
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-2" data-bs-toggle="pill" data-bs-target="#livi-sub-tratamientos" type="button" onclick="cargarTratamientosYPromosLivi()">
+                                        <i class="bi bi-tv me-1"></i> Tratamientos y Promos TV
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link btn-sm py-2" data-bs-toggle="pill" data-bs-target="#livi-sub-musica" type="button" onclick="cargarEstadoRemotoLivi()">
+                                        <i class="bi bi-music-note-beamed me-1"></i> Música / Radio
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- SUB-TAB 1: MIRADA, EXPRESIONES Y GESTOS -->
+                                <div class="tab-pane fade show active" id="livi-sub-expresiones" role="tabpanel">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-4">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.2);">
+                                                <div class="small fw-bold text-info mb-2 text-center"><i class="bi bi-eye-fill me-1"></i> Dirección de Mirada</div>
+                                                <div class="d-grid gap-2 mx-auto" style="grid-template-columns: repeat(3, 1fr); max-width: 195px;">
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.8, 0.7)">↖</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0, 0.8)">↑</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.8, 0.7)">↗</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.9, 0)">←</button>
+                                                    <button class="btn btn-sm btn-info text-dark fw-bold" onclick="moverMiradaLivi(0, 0)">•</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.9, 0)">→</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.8, -0.7)">↙</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0, -0.8)">↓</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.8, -0.7)">↘</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-8">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,0,255,0.25);">
+                                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                                    <span class="small fw-bold text-warning"><i class="bi bi-emoji-smile-fill me-1"></i> Expresiones Rápidas</span>
+                                                    <button class="btn btn-sm btn-warning text-dark fw-bold" onclick="dispararGestoAleatorio()">
+                                                        <i class="bi bi-stars me-1"></i> Gesto Aleatorio
+                                                    </button>
+                                                </div>
+                                                <div class="row g-2">
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('HAPPY')">😊 Feliz</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('LOVE_IT')">😍 Encantada</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('SURPRISED')">🤩 Sorpresa</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('KISS')">😘 Beso</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('WINK_TONGUE')">😜 Guiño</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('SASSY_BROW')">🤨 Ceja</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('DIZZY')">😵 Mareo</button></div>
+                                                    <div class="col-6 col-sm-3"><button class="btn btn-sm btn-outline-secondary w-100" onclick="enviarVozTotem('IDLE')">😌 Reposo</button></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="p-3 rounded" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);">
+                                                <div class="small fw-bold text-white mb-2"><i class="bi bi-hand-index-thumb-fill text-info me-1"></i> Gestos y Reacciones en Vivo</div>
+                                                <div id="livi-gestures-grid" class="row g-2">
+                                                    <div class="col-12 text-white-50 small">Cargando gestos...</div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- BLOQUE 2: EXPRESIONES -->
-                                <div class="col-12 col-md-4">
-                                    <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,0,255,0.25);">
-                                        <div class="small fw-bold text-warning mb-2"><i class="bi bi-emoji-smile-fill me-1"></i> Expresiones Rápidas</div>
-                                        <div class="row g-2">
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('HAPPY')">😊 Feliz</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('LOVE_IT')">😍 Encantada</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('SURPRISED')">🤩 Sorpresa</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('KISS')">😘 Beso</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('WINK_TONGUE')">😜 Guiño</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('SASSY_BROW')">🤨 Ceja</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('DIZZY')">😵 Mareo</button></div>
-                                            <div class="col-6"><button class="btn btn-sm btn-outline-secondary w-100" onclick="enviarVozTotem('IDLE')">😌 Reposo</button></div>
+                                <!-- SUB-TAB 2: TRATAMIENTOS DEL SPA Y PROMOS EN PANTALLA -->
+                                <div class="tab-pane fade" id="livi-sub-tratamientos" role="tabpanel">
+                                    <div class="row g-3">
+                                        <!-- TRATAMIENTOS DEL SPA PARA PROYECTAR EN TV -->
+                                        <div class="col-12 col-lg-6">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.22);">
+                                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                                    <span class="small fw-bold text-info"><i class="bi bi-sparkles me-1"></i> Mostrar Tratamiento en Pantalla</span>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="sincronizarSpaEnLivi()"><i class="bi bi-arrow-repeat"></i> Sincronizar</button>
+                                                </div>
+                                                <input type="text" id="livi-spa-filter" class="form-control form-control-sm bg-dark text-white border-secondary mb-2" placeholder="Buscar tratamiento..." oninput="filtrarTratamientosLivi()">
+                                                <div id="livi-spa-catalog-list" class="d-flex flex-column gap-2" style="max-height: 360px; overflow-y: auto;">
+                                                    <div class="text-white-50 small">Cargando tratamientos del spa...</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- SUBIR FOTOS/VIDEOS PROMOCIONALES -->
+                                        <div class="col-12 col-lg-6">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,0,255,0.25);">
+                                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                                    <span class="small fw-bold text-warning"><i class="bi bi-cloud-upload-fill me-1"></i> Subir Promo / Imagen / Video a TV</span>
+                                                    <div class="form-check form-switch text-white m-0">
+                                                        <input class="form-check-input" type="checkbox" id="livi-promo-auto" onchange="togglePromoAutoMode(this.checked)">
+                                                        <label class="form-check-label small" for="livi-promo-auto">Carrusel Auto</label>
+                                                    </div>
+                                                </div>
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-12 col-sm-7">
+                                                        <input type="text" id="livi-promo-title" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Título (ej: Promo Limpieza Facial)">
+                                                    </div>
+                                                    <div class="col-12 col-sm-5">
+                                                        <select id="livi-promo-business" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                            <option value="LINDA MAMA SPA">Linda Mamá Spa</option>
+                                                            <option value="RAICES">Raíces</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <input type="text" id="livi-promo-speech" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Frase que dirá Livi al mostrarlo (opcional)">
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <input type="file" id="livi-promo-file" class="form-control form-control-sm bg-dark text-white border-secondary" accept="image/*,video/*">
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <button class="btn btn-sm btn-info fw-bold text-dark w-100" onclick="subirPromoLivi()">
+                                                            <i class="bi bi-upload me-1"></i> Subir y Agregar a Pantalla
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div id="livi-promo-playlist" class="d-flex flex-column gap-2" style="max-height: 200px; overflow-y: auto;">
+                                                    <div class="text-white-50 small">Cargando promos...</div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- BLOQUE 3: RADIO DEL TÓTEM -->
-                                <div class="col-12 col-md-4">
-                                    <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.2);">
-                                        <div class="small fw-bold text-info mb-2"><i class="bi bi-music-note-beamed me-1"></i> Música / Radio del Tótem</div>
-                                        <div id="livi-radio-track" class="small text-white-50 mb-2 text-truncate">Cargando estado de radio...</div>
-                                        <div class="d-flex gap-2 mb-2">
-                                            <button class="btn btn-sm btn-outline-success flex-fill" onclick="toggleLiviRadio(true)"><i class="bi bi-play-fill"></i> Play</button>
-                                            <button class="btn btn-sm btn-outline-danger flex-fill" onclick="toggleLiviRadio(false)"><i class="bi bi-pause-fill"></i> Pausa</button>
-                                            <button class="btn btn-sm btn-outline-info" onclick="nextLiviRadio()" title="Siguiente"><i class="bi bi-skip-forward-fill"></i></button>
+                                <!-- SUB-TAB 3: MÚSICA / RADIO DEL TÓTEM -->
+                                <div class="tab-pane fade" id="livi-sub-musica" role="tabpanel">
+                                    <div class="row g-3">
+                                        <!-- CONTROLES Y VOLUMEN -->
+                                        <div class="col-12 col-lg-5">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.22);">
+                                                <div class="small fw-bold text-info mb-2"><i class="bi bi-music-note-beamed me-1"></i> Reproductor del Tótem</div>
+                                                <div id="livi-radio-track" class="small text-warning fw-bold mb-3 text-truncate">Cargando estado de radio...</div>
+                                                <div class="d-flex gap-2 mb-3">
+                                                    <button class="btn btn-sm btn-success flex-fill fw-bold" onclick="toggleLiviRadio(true)"><i class="bi bi-play-fill"></i> Play</button>
+                                                    <button class="btn btn-sm btn-danger flex-fill fw-bold" onclick="toggleLiviRadio(false)"><i class="bi bi-pause-fill"></i> Pausa</button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="nextLiviRadio()" title="Siguiente pista"><i class="bi bi-skip-forward-fill"></i></button>
+                                                </div>
+                                                <label class="form-label text-white-50 small mb-1">Volumen Normal: <span id="livi-vol-normal-lbl">35</span>%</label>
+                                                <input type="range" class="form-range mb-2" id="livi-vol-normal" min="0" max="100" value="35" onchange="guardarVolumenRadio()">
+                                                <label class="form-label text-white-50 small mb-1">Volumen al hablar Livi: <span id="livi-vol-duck-lbl">10</span>%</label>
+                                                <input type="range" class="form-range" id="livi-vol-duck" min="0" max="100" value="10" onchange="guardarVolumenRadio()">
+                                            </div>
                                         </div>
-                                        <button class="btn btn-sm btn-warning text-dark fw-bold w-100 mt-1" onclick="dispararGestoAleatorio()">
-                                            <i class="bi bi-stars me-1"></i> Gesto / Broma Aleatoria
-                                        </button>
-                                    </div>
-                                </div>
 
-                                <!-- BLOQUE 4: GESTOS DEL CATÁLOGO -->
-                                <div class="col-12">
-                                    <div class="p-3 rounded" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);">
-                                        <div class="small fw-bold text-white mb-2"><i class="bi bi-hand-index-thumb-fill text-info me-1"></i> Gestos y Reacciones en Vivo</div>
-                                        <div id="livi-gestures-grid" class="row g-2">
-                                            <div class="col-12 text-white-50 small">Cargando gestos...</div>
+                                        <!-- INGRESAR MÚSICA (MP3 O YOUTUBE) + PLAYLIST -->
+                                        <div class="col-12 col-lg-7">
+                                            <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,0,255,0.25);">
+                                                <div class="small fw-bold text-warning mb-2"><i class="bi bi-plus-circle-fill me-1"></i> Ingresar Música al Tótem</div>
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-12 col-sm-5">
+                                                        <input type="text" id="livi-music-title" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Nombre de la canción">
+                                                    </div>
+                                                    <div class="col-12 col-sm-7">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" id="livi-music-file" class="form-control bg-dark text-white border-secondary" accept="audio/*">
+                                                            <button class="btn btn-info text-dark fw-bold" type="button" onclick="subirMusicaMp3Livi()">Subir MP3</button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="text" id="livi-music-yt" class="form-control bg-dark text-white border-secondary" placeholder="O pega link de YouTube (https://youtu.be/...)">
+                                                            <button class="btn btn-outline-warning fw-bold" type="button" onclick="agregarYoutubeLivi()">+ YouTube</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="livi-radio-playlist" class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                                                    <div class="text-white-50 small">Cargando pistas...</div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1774,9 +1895,12 @@
         let liviPendingToken = null;
         let liviRecognition = null;
 
+        let liviSpaItems = [];
+
         async function initLiviAdminTab() {
             cargarGestosLivi();
             cargarEstadoRemotoLivi();
+            cargarTratamientosYPromosLivi();
         }
 
         async function cargarEstadoRemotoLivi() {
@@ -1794,10 +1918,196 @@
                 }
                 if (radioRes.ok) {
                     const rd = await radioRes.json();
-                    const tr = document.getElementById('livi-radio-track');
-                    if (tr) tr.textContent = (rd.enabled ? '▶ ' : '⏸ ') + (rd.currentTrackTitle || 'Sin pista seleccionada');
+                    renderRadioStateLivi(rd);
                 }
             } catch (ignored) {}
+        }
+
+        function renderRadioStateLivi(rd) {
+            const tr = document.getElementById('livi-radio-track');
+            if (tr) tr.textContent = (rd.enabled ? '▶ ' : '⏸ ') + (rd.currentTrackTitle || 'Sin pista seleccionada');
+            const vn = document.getElementById('livi-vol-normal');
+            const vd = document.getElementById('livi-vol-duck');
+            if (vn && rd.normalVolume != null) { vn.value = rd.normalVolume; document.getElementById('livi-vol-normal-lbl').textContent = rd.normalVolume; }
+            if (vd && rd.duckVolume != null) { vd.value = rd.duckVolume; document.getElementById('livi-vol-duck-lbl').textContent = rd.duckVolume; }
+
+            const list = document.getElementById('livi-radio-playlist');
+            if (!list) return;
+            const tracks = rd.tracks || [];
+            if (tracks.length === 0) {
+                list.innerHTML = '<div class="text-white-50 small">No hay canciones aún. Sube un MP3 o agrega YouTube.</div>';
+                return;
+            }
+            list.innerHTML = tracks.map(t => {
+                const activeCls = t.id === rd.currentTrackId ? 'border-info' : 'border-secondary';
+                return '<div class="d-flex justify-content-between align-items-center p-2 rounded border ' + activeCls + '" style="background:rgba(255,255,255,0.04);">' +
+                    '<div class="text-truncate me-2 small text-white">' + (t.active ? '🎵 ' : '🔇 ') + (t.title || t.id) + '</div>' +
+                    '<div class="d-flex gap-1 flex-shrink-0">' +
+                    '<button class="btn btn-sm btn-outline-info py-0 px-2" onclick="seleccionarPistaLivi(\'' + t.id + '\')" title="Reproducir"><i class="bi bi-play-fill"></i></button>' +
+                    '<button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="eliminarPistaLivi(\'' + t.id + '\')" title="Eliminar"><i class="bi bi-trash"></i></button>' +
+                    '</div></div>';
+            }).join('');
+        }
+
+        async function seleccionarPistaLivi(id) {
+            const res = await fetch('/api/radio/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: true, currentTrackId: id })
+            });
+            if (res.ok) renderRadioStateLivi(await res.json());
+        }
+
+        async function eliminarPistaLivi(id) {
+            const res = await fetch('/api/radio/' + encodeURIComponent(id), { method: 'DELETE' });
+            if (res.ok) renderRadioStateLivi(await res.json());
+        }
+
+        async function subirMusicaMp3Livi() {
+            const fileInput = document.getElementById('livi-music-file');
+            const title = document.getElementById('livi-music-title').value.trim();
+            if (!fileInput.files || !fileInput.files[0]) { alert('Selecciona un archivo MP3 primero.'); return; }
+            const fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            if (title) fd.append('title', title);
+            const res = await fetch('/api/radio/upload', { method: 'POST', body: fd });
+            if (res.ok) {
+                fileInput.value = '';
+                document.getElementById('livi-music-title').value = '';
+                renderRadioStateLivi(await res.json());
+            }
+        }
+
+        async function agregarYoutubeLivi() {
+            const url = document.getElementById('livi-music-yt').value.trim();
+            const title = document.getElementById('livi-music-title').value.trim();
+            if (!url) return;
+            const res = await fetch('/api/radio/youtube', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, title })
+            });
+            if (res.ok) {
+                document.getElementById('livi-music-yt').value = '';
+                document.getElementById('livi-music-title').value = '';
+                renderRadioStateLivi(await res.json());
+            }
+        }
+
+        async function guardarVolumenRadio() {
+            const normalVolume = parseInt(document.getElementById('livi-vol-normal').value, 10);
+            const duckVolume = parseInt(document.getElementById('livi-vol-duck').value, 10);
+            document.getElementById('livi-vol-normal-lbl').textContent = normalVolume;
+            document.getElementById('livi-vol-duck-lbl').textContent = duckVolume;
+            const res = await fetch('/api/radio/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ normalVolume, duckVolume })
+            });
+            if (res.ok) renderRadioStateLivi(await res.json());
+        }
+
+        async function cargarTratamientosYPromosLivi() {
+            try {
+                const [spaRes, mediaRes] = await Promise.all([
+                    fetch('/api/media/spa-catalog'),
+                    fetch('/api/media/list')
+                ]);
+                if (spaRes.ok) {
+                    const sd = await spaRes.json();
+                    liviSpaItems = sd.items || [];
+                    filtrarTratamientosLivi();
+                }
+                if (mediaRes.ok) {
+                    const md = await mediaRes.json();
+                    const chk = document.getElementById('livi-promo-auto');
+                    if (chk) chk.checked = !!md.autoMode;
+                    renderPromosPlaylistLivi(md.items || []);
+                }
+            } catch (ignored) {}
+        }
+
+        function filtrarTratamientosLivi() {
+            const box = document.getElementById('livi-spa-catalog-list');
+            if (!box) return;
+            const q = (document.getElementById('livi-spa-filter')?.value || '').toLowerCase().trim();
+            const filtered = liviSpaItems.filter(it => !q || (it.nombre || '').toLowerCase().includes(q));
+            if (filtered.length === 0) {
+                box.innerHTML = '<div class="text-white-50 small">Sin tratamientos coincidentes.</div>';
+                return;
+            }
+            box.innerHTML = filtered.map(it =>
+                '<div class="d-flex justify-content-between align-items-center p-2 rounded border border-secondary" style="background:rgba(255,255,255,0.04);">' +
+                '<div class="me-2 overflow-hidden">' +
+                '<div class="small fw-bold text-white text-truncate">' + it.nombre + '</div>' +
+                '<div class="text-info" style="font-size:0.75rem;">$' + Number(it.precio || 0).toLocaleString('es-CL') + (it.enPromocion ? ' 🔥 PROMO' : '') + '</div>' +
+                '</div>' +
+                '<button class="btn btn-sm btn-info text-dark fw-bold flex-shrink-0" onclick="mostrarTratamientoEnTv(\'' + it.id + '\')">' +
+                '<i class="bi bi-tv me-1"></i> TV</button></div>'
+            ).join('');
+        }
+
+        async function mostrarTratamientoEnTv(id) {
+            await fetch('/api/media/spa-show/' + encodeURIComponent(id) + '?speak=true', { method: 'POST' });
+        }
+
+        async function sincronizarSpaEnLivi() {
+            const res = await fetch('/api/media/sync-spa', { method: 'POST' });
+            if (res.ok) {
+                const sd = await res.json();
+                liviSpaItems = sd.items || [];
+                filtrarTratamientosLivi();
+            }
+        }
+
+        async function ocultarPromoTv() {
+            await fetch('/api/media/hide', { method: 'POST' });
+        }
+
+        function renderPromosPlaylistLivi(items) {
+            const box = document.getElementById('livi-promo-playlist');
+            if (!box) return;
+            if (items.length === 0) {
+                box.innerHTML = '<div class="text-white-50 small">No hay promos subidas aún.</div>';
+                return;
+            }
+            box.innerHTML = items.map(p =>
+                '<div class="d-flex justify-content-between align-items-center p-2 rounded border border-secondary" style="background:rgba(255,255,255,0.04);">' +
+                '<div class="text-truncate me-2 small text-white">' + (p.active ? '✅ ' : '⏸ ') + (p.title || p.id) + '</div>' +
+                '<div class="d-flex gap-1 flex-shrink-0">' +
+                '<button class="btn btn-sm btn-outline-info py-0 px-2" onclick="reproducirPromoLivi(\'' + p.id + '\')" title="Mostrar en TV"><i class="bi bi-tv"></i></button>' +
+                '<button class="btn btn-sm btn-outline-warning py-0 px-2" onclick="togglePromoItemLivi(\'' + p.id + '\')" title="Activar/Pausar"><i class="bi bi-power"></i></button>' +
+                '<button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="eliminarPromoItemLivi(\'' + p.id + '\')" title="Eliminar"><i class="bi bi-trash"></i></button>' +
+                '</div></div>'
+            ).join('');
+        }
+
+        async function subirPromoLivi() {
+            const fileInput = document.getElementById('livi-promo-file');
+            if (!fileInput.files || !fileInput.files[0]) { alert('Selecciona una imagen o video.'); return; }
+            const fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            fd.append('title', document.getElementById('livi-promo-title').value.trim() || fileInput.files[0].name);
+            fd.append('business', document.getElementById('livi-promo-business').value);
+            fd.append('speechText', document.getElementById('livi-promo-speech').value.trim());
+            const res = await fetch('/api/media/upload', { method: 'POST', body: fd });
+            if (res.ok) {
+                fileInput.value = '';
+                document.getElementById('livi-promo-title').value = '';
+                document.getElementById('livi-promo-speech').value = '';
+                cargarTratamientosYPromosLivi();
+            }
+        }
+
+        async function reproducirPromoLivi(id) { await fetch('/api/media/play/' + encodeURIComponent(id), { method: 'POST' }); }
+        async function togglePromoItemLivi(id) { await fetch('/api/media/toggle/' + encodeURIComponent(id), { method: 'POST' }); cargarTratamientosYPromosLivi(); }
+        async function eliminarPromoItemLivi(id) { await fetch('/api/media/' + encodeURIComponent(id), { method: 'DELETE' }); cargarTratamientosYPromosLivi(); }
+        async function togglePromoAutoMode(enabled) {
+            await fetch('/api/media/auto-mode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled })
+            });
         }
 
         async function cargarGestosLivi() {
@@ -1859,7 +2169,21 @@
             if (res.ok) cargarEstadoRemotoLivi();
         }
 
+        function unlockLiviAdminVoice() {
+            try {
+                if ('speechSynthesis' in window) {
+                    const w = new SpeechSynthesisUtterance('');
+                    w.volume = 0;
+                    window.speechSynthesis.speak(w);
+                }
+                if (!liviAdminAudio) {
+                    liviAdminAudio = new Audio();
+                }
+            } catch (ignored) {}
+        }
+
         function toggleLiviMic() {
+            unlockLiviAdminVoice();
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SR) {
                 alert('Tu navegador no soporta reconocimiento de voz. Escribe tu orden en el campo de texto.');
@@ -1888,6 +2212,7 @@
         }
 
         async function enviarOrdenLivi() {
+            unlockLiviAdminVoice();
             const input = document.getElementById('livi-admin-input');
             const box = document.getElementById('livi-response-box');
             const confirmBox = document.getElementById('livi-confirm-box');
@@ -1942,7 +2267,11 @@
                 confirmBox.classList.remove('d-none');
             }
             const replyText = data.reply || '';
-            let html = '<div class="fw-bold text-info mb-2">' + replyText + '</div>';
+            let html = '<div class="d-flex justify-content-between align-items-start gap-2 mb-2">' +
+                '<div class="fw-bold text-info">' + replyText + '</div>' +
+                (replyText ? '<button type="button" class="btn btn-sm btn-outline-info flex-shrink-0" onclick="speakLiviAdminReply(document.getElementById(\'livi-last-reply-txt\').value)" title="Escuchar"><i class="bi bi-volume-up-fill"></i></button>' : '') +
+                '</div>' +
+                '<textarea id="livi-last-reply-txt" class="d-none">' + replyText + '</textarea>';
             if (data.data !== null && data.data !== undefined) {
                 html += '<pre class="text-white-50 small mb-0" style="max-height:240px; overflow:auto;">'
                       + JSON.stringify(data.data, null, 2) + '</pre>';
@@ -1968,7 +2297,8 @@
                     const blob = await res.blob();
                     if (blob.size > 0) {
                         const url = URL.createObjectURL(blob);
-                        liviAdminAudio = new Audio(url);
+                        if (!liviAdminAudio) liviAdminAudio = new Audio();
+                        liviAdminAudio.src = url;
                         liviAdminAudio.onended = () => URL.revokeObjectURL(url);
                         await liviAdminAudio.play();
                         return;

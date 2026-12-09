@@ -128,6 +128,28 @@ public class PromoMediaController {
         broadcastPromo("HIDE_ITEM", null);
     }
 
+    @PostMapping("/spa-show/{id}")
+    public ResponseEntity<PromoMediaItem> showSpaTreatment(
+            @PathVariable String id,
+            @RequestParam(value = "speak", defaultValue = "true") boolean speak
+    ) {
+        return spaCatalog.getCatalog().stream()
+                .filter(it -> id.equals(it.id()))
+                .findFirst()
+                .map(it -> {
+                    PromoMediaItem promo = spaCatalog.toPromoMediaItem(it);
+                    broadcastPromo("SHOW_ITEM", promo);
+                    if (speak) {
+                        broker.convertAndSend(
+                                "/topic/robot-state",
+                                RobotCommandMessage.speak(Emotion.LOVE_IT, spaCatalog.buildSpokenPitch(it), "ADMIN_SPA_SHOW")
+                        );
+                    }
+                    return ResponseEntity.ok(promo);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/files/{filename}")
     public ResponseEntity<Resource> serveFile(@PathVariable String filename) throws Exception {
         Path file = mediaService.resolveMediaFile(filename);
