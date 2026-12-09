@@ -521,7 +521,7 @@
             <li class="nav-item"><button class="nav-link" id="socias-tab" data-bs-toggle="tab" data-bs-target="#socias" type="button" onclick="reproducirClick(); if(typeof cargarSocias==='function') cargarSocias();"><i class="bi bi-person-badge me-2 text-primary"></i>Gestión de Socias</button></li>
             <li class="nav-item"><button class="nav-link" id="ebitda-tab" data-bs-toggle="tab" data-bs-target="#ebitda" type="button" onclick="reproducirClick(); if(typeof initEbitdaReport==='function') initEbitdaReport();"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Análisis EBITDA</button></li>
             <li class="nav-item"><button class="nav-link" id="contrasenas-tab" data-bs-toggle="tab" data-bs-target="#contrasenas" type="button" onclick="reproducirClick(); if(typeof cargarModuloContrasenas==='function') cargarModuloContrasenas();"><i class="bi bi-key-fill me-2 text-warning"></i>Contraseñas</button></li>
-            <li class="nav-item"><button class="nav-link" id="livi-ai-tab" data-bs-toggle="tab" data-bs-target="#livi-ai" type="button" onclick="reproducirClick(); if(typeof checkLiviAuth==='function') checkLiviAuth();"><i class="bi bi-robot me-2 text-info"></i>Livi AI</button></li>
+            <li class="nav-item"><button class="nav-link" id="livi-ai-tab" data-bs-toggle="tab" data-bs-target="#livi-ai" type="button" onclick="reproducirClick(); if(typeof initLiviAdminTab==='function') initLiviAdminTab();"><i class="bi bi-robot me-2 text-info"></i>Livi AI</button></li>
         </ul>
 
         <div class="tab-content" id="adminTabsContent">
@@ -1621,26 +1621,20 @@
                 <div class="row g-4">
                     <!-- COLUMNA 1: LIVI ADMIN (VOZ + TEXTO CON ACCESO TOTAL) -->
                     <div class="col-12 col-lg-7">
-                        <div class="grid-card p-4 h-100" style="border-left: 4px solid var(--cyan-neon) !important;">
+                        <div class="grid-card p-3 p-md-4 h-100" style="border-left: 4px solid var(--cyan-neon) !important;">
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                                 <h5 class="fw-bold m-0 text-white"><i class="bi bi-mic-fill text-info me-2"></i>Hablar o Escribir a Livi (Modo Admin)</h5>
-                                <span id="livi-auth-badge" class="badge bg-secondary">Verificando sesión...</span>
+                                <span class="badge bg-success">Acceso Directo Activo</span>
                             </div>
 
-                            <div class="row g-2 mb-3">
-                                <div class="col-12 col-sm-6">
-                                    <label class="form-label text-white-50 small mb-1">PIN de Seguridad Admin (si no hay sesión activa)</label>
-                                    <input type="password" id="livi-admin-pin" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="PIN Admin (ej. 777777)">
+                            <div class="d-flex flex-wrap gap-3 mb-3">
+                                <div class="form-check form-switch text-white">
+                                    <input class="form-check-input" type="checkbox" id="livi-admin-voice-reply" checked>
+                                    <label class="form-check-label small" for="livi-admin-voice-reply">Responder con voz aquí</label>
                                 </div>
-                                <div class="col-12 col-sm-6 d-flex flex-column justify-content-end gap-1">
-                                    <div class="form-check form-switch text-white">
-                                        <input class="form-check-input" type="checkbox" id="livi-admin-voice-reply" checked>
-                                        <label class="form-check-label small" for="livi-admin-voice-reply">Responder con voz aquí</label>
-                                    </div>
-                                    <div class="form-check form-switch text-white">
-                                        <input class="form-check-input" type="checkbox" id="livi-speak-totem">
-                                        <label class="form-check-label small" for="livi-speak-totem">También decirlo en el Tótem (TV)</label>
-                                    </div>
+                                <div class="form-check form-switch text-white">
+                                    <input class="form-check-input" type="checkbox" id="livi-speak-totem">
+                                    <label class="form-check-label small" for="livi-speak-totem">También decirlo en el Tótem (TV)</label>
                                 </div>
                             </div>
 
@@ -1690,23 +1684,84 @@
                         </div>
                     </div>
 
-                    <!-- FILA INFERIOR: CONTROL REMOTO 3D INTEGRADO EN LA MISMA SECCIÓN -->
+                    <!-- FILA INFERIOR: CONTROL REMOTO NATIVO DEL SISTEMA DEL SPA (RESPONSIVO MÓVIL) -->
                     <div class="col-12" id="livi-remote-card">
-                        <div class="grid-card p-3" style="border-left: 4px solid var(--cyan-neon) !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                                <h5 class="fw-bold m-0 text-white">
-                                    <i class="bi bi-controller text-warning me-2"></i>Control Remoto 3D de Livi (Integrado)
-                                </h5>
-                                <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-sm btn-outline-info" onclick="document.getElementById('livi-remote-iframe').src='/livi/admin'">
-                                        <i class="bi bi-arrow-clockwise me-1"></i> Recargar
-                                    </button>
-                                    <a href="/livi/admin" target="_blank" class="btn btn-sm btn-outline-light">
-                                        <i class="bi bi-box-arrow-up-right me-1"></i> Pantalla completa
-                                    </a>
+                        <div class="grid-card p-3 p-md-4" style="border-left: 4px solid var(--cyan-neon) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                <div>
+                                    <h5 class="fw-bold m-0 text-white">
+                                        <i class="bi bi-controller text-warning me-2"></i>Control Remoto de Livi
+                                    </h5>
+                                    <small class="text-white-50" id="livi-remote-telemetry">Listo para controlar el tótem en tiempo real</small>
+                                </div>
+                                <div class="form-check form-switch text-white">
+                                    <input class="form-check-input" type="checkbox" id="livi-manual-mode" onchange="toggleLiviManualMode(this.checked)">
+                                    <label class="form-check-label small fw-bold" for="livi-manual-mode">Modo Manual (Pausar IA)</label>
                                 </div>
                             </div>
-                            <iframe id="livi-remote-iframe" src="/livi/admin" title="Control Remoto 3D Livi" style="width: 100%; height: 760px; border: 1px solid rgba(0,229,255,0.25); border-radius: 12px; background: #090314;"></iframe>
+
+                            <div class="row g-3">
+                                <!-- BLOQUE 1: MIRADA OCULAR -->
+                                <div class="col-12 col-md-4">
+                                    <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.2);">
+                                        <div class="small fw-bold text-info mb-2 text-center"><i class="bi bi-eye-fill me-1"></i> Dirección de Mirada</div>
+                                        <div class="d-grid gap-2 mx-auto" style="grid-template-columns: repeat(3, 1fr); max-width: 190px;">
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.8, 0.7)">↖</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0, 0.8)">↑</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.8, 0.7)">↗</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.9, 0)">←</button>
+                                            <button class="btn btn-sm btn-info text-dark fw-bold" onclick="moverMiradaLivi(0, 0)">•</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.9, 0)">→</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(-0.8, -0.7)">↙</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0, -0.8)">↓</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="moverMiradaLivi(0.8, -0.7)">↘</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- BLOQUE 2: EXPRESIONES -->
+                                <div class="col-12 col-md-4">
+                                    <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,0,255,0.25);">
+                                        <div class="small fw-bold text-warning mb-2"><i class="bi bi-emoji-smile-fill me-1"></i> Expresiones Rápidas</div>
+                                        <div class="row g-2">
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('HAPPY')">😊 Feliz</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('LOVE_IT')">😍 Encantada</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('SURPRISED')">🤩 Sorpresa</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('KISS')">😘 Beso</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('WINK_TONGUE')">😜 Guiño</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('SASSY_BROW')">🤨 Ceja</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-light w-100" onclick="enviarVozTotem('DIZZY')">😵 Mareo</button></div>
+                                            <div class="col-6"><button class="btn btn-sm btn-outline-secondary w-100" onclick="enviarVozTotem('IDLE')">😌 Reposo</button></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- BLOQUE 3: RADIO DEL TÓTEM -->
+                                <div class="col-12 col-md-4">
+                                    <div class="p-3 rounded h-100" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(0,229,255,0.2);">
+                                        <div class="small fw-bold text-info mb-2"><i class="bi bi-music-note-beamed me-1"></i> Música / Radio del Tótem</div>
+                                        <div id="livi-radio-track" class="small text-white-50 mb-2 text-truncate">Cargando estado de radio...</div>
+                                        <div class="d-flex gap-2 mb-2">
+                                            <button class="btn btn-sm btn-outline-success flex-fill" onclick="toggleLiviRadio(true)"><i class="bi bi-play-fill"></i> Play</button>
+                                            <button class="btn btn-sm btn-outline-danger flex-fill" onclick="toggleLiviRadio(false)"><i class="bi bi-pause-fill"></i> Pausa</button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="nextLiviRadio()" title="Siguiente"><i class="bi bi-skip-forward-fill"></i></button>
+                                        </div>
+                                        <button class="btn btn-sm btn-warning text-dark fw-bold w-100 mt-1" onclick="dispararGestoAleatorio()">
+                                            <i class="bi bi-stars me-1"></i> Gesto / Broma Aleatoria
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- BLOQUE 4: GESTOS DEL CATÁLOGO -->
+                                <div class="col-12">
+                                    <div class="p-3 rounded" style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);">
+                                        <div class="small fw-bold text-white mb-2"><i class="bi bi-hand-index-thumb-fill text-info me-1"></i> Gestos y Reacciones en Vivo</div>
+                                        <div id="livi-gestures-grid" class="row g-2">
+                                            <div class="col-12 text-white-50 small">Cargando gestos...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1719,25 +1774,89 @@
         let liviPendingToken = null;
         let liviRecognition = null;
 
-        async function checkLiviAuth() {
-            const badge = document.getElementById('livi-auth-badge');
-            const pin = document.getElementById('livi-admin-pin')?.value || '';
+        async function initLiviAdminTab() {
+            cargarGestosLivi();
+            cargarEstadoRemotoLivi();
+        }
+
+        async function cargarEstadoRemotoLivi() {
             try {
-                const res = await fetch('/api/admin/livi/auth-check', {
-                    headers: pin ? { 'X-Admin-Pin': pin } : {}
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    badge.className = 'badge bg-success';
-                    badge.textContent = 'Autorizado: ' + (data.adminUser || 'Admin');
-                } else {
-                    badge.className = 'badge bg-warning text-dark';
-                    badge.textContent = 'Ingresa tu PIN Admin';
+                const [statusRes, radioRes] = await Promise.all([
+                    fetch('/api/admin/status'),
+                    fetch('/api/radio/state')
+                ]);
+                if (statusRes.ok) {
+                    const st = await statusRes.json();
+                    const chk = document.getElementById('livi-manual-mode');
+                    if (chk) chk.checked = !!st.manualMode;
+                    const tel = document.getElementById('livi-remote-telemetry');
+                    if (tel) tel.textContent = 'Estado: ' + (st.currentEmotion || 'IDLE') + ' | Proveedor: ' + (st.aiProvider || 'LOCAL');
                 }
+                if (radioRes.ok) {
+                    const rd = await radioRes.json();
+                    const tr = document.getElementById('livi-radio-track');
+                    if (tr) tr.textContent = (rd.enabled ? '▶ ' : '⏸ ') + (rd.currentTrackTitle || 'Sin pista seleccionada');
+                }
+            } catch (ignored) {}
+        }
+
+        async function cargarGestosLivi() {
+            const grid = document.getElementById('livi-gestures-grid');
+            if (!grid) return;
+            try {
+                const res = await fetch('/api/gestures');
+                const list = await res.json();
+                if (!Array.isArray(list) || list.length === 0) {
+                    grid.innerHTML = '<div class="col-12 text-white-50 small">No hay gestos registrados.</div>';
+                    return;
+                }
+                grid.innerHTML = list.map(g =>
+                    '<div class="col-6 col-sm-4 col-md-3">' +
+                    '<button type="button" class="btn btn-sm btn-outline-info w-100 text-truncate" onclick="dispararGesto(\'' + g.id + '\')" title="' + (g.label || g.id) + '">' +
+                    (g.emoji ? g.emoji + ' ' : '') + (g.label || g.id) +
+                    '</button></div>'
+                ).join('');
             } catch (e) {
-                badge.className = 'badge bg-danger';
-                badge.textContent = 'Sin conexión';
+                grid.innerHTML = '<div class="col-12 text-danger small">No se pudieron cargar los gestos.</div>';
             }
+        }
+
+        async function dispararGesto(id) {
+            await fetch('/api/gestures/' + encodeURIComponent(id) + '/trigger', { method: 'POST' });
+        }
+
+        async function dispararGestoAleatorio() {
+            await fetch('/api/gestures/random', { method: 'POST' });
+        }
+
+        async function moverMiradaLivi(x, y) {
+            await fetch('/api/admin/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gazeX: x, gazeY: y })
+            });
+        }
+
+        async function toggleLiviManualMode(manualMode) {
+            await fetch('/api/admin/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ manualMode })
+            });
+        }
+
+        async function toggleLiviRadio(enabled) {
+            const res = await fetch('/api/radio/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled })
+            });
+            if (res.ok) cargarEstadoRemotoLivi();
+        }
+
+        async function nextLiviRadio() {
+            const res = await fetch('/api/radio/next', { method: 'POST' });
+            if (res.ok) cargarEstadoRemotoLivi();
         }
 
         function toggleLiviMic() {
@@ -1772,7 +1891,6 @@
             const input = document.getElementById('livi-admin-input');
             const box = document.getElementById('livi-response-box');
             const confirmBox = document.getElementById('livi-confirm-box');
-            const pin = document.getElementById('livi-admin-pin')?.value || '';
             const speakOnTotem = document.getElementById('livi-speak-totem')?.checked || false;
             const instruction = input.value.trim();
             if (!instruction) return;
@@ -1784,12 +1902,12 @@
             try {
                 const res = await fetch('/api/admin/livi/ask', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-Admin-Pin': pin } : {}) },
-                    body: JSON.stringify({ instruction, speakOnTotem, pin })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ instruction, speakOnTotem })
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    box.innerHTML = '<div class="text-danger fw-bold">' + (data.error || 'No autorizado') + '</div>';
+                    box.innerHTML = '<div class="text-danger fw-bold">' + (data.error || 'Error') + '</div>';
                     return;
                 }
                 renderLiviResponse(data);
@@ -1805,11 +1923,10 @@
                 liviPendingToken = null;
                 return;
             }
-            const pin = document.getElementById('livi-admin-pin')?.value || '';
             const res = await fetch('/api/admin/livi/confirm', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-Admin-Pin': pin } : {}) },
-                body: JSON.stringify({ token: liviPendingToken, pin })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: liviPendingToken })
             });
             const data = await res.json();
             liviPendingToken = null;
