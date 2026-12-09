@@ -3254,90 +3254,121 @@
 </div>
 
 <!-- ========================================================= -->
-<!-- TEMATICA NAVIDENA LUXURY MODERN SPA (FAIRY LIGHTS, BOKEH, GLASS) -->
+<!-- TEMATICA NAVIDENA LUXURY MODERN SPA (COSTADOS + NIEVE AMONTONADA) -->
 <!-- ========================================================= -->
 <style>
-    /* Aurora superior sutil Champagne & Rose Gold */
     .xmas-luxury-aurora {
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
-        height: 110px;
-        background: radial-gradient(ellipse at 50% -20%, rgba(255, 215, 160, 0.22), rgba(255, 110, 199, 0.10) 45%, transparent 75%);
+        height: 130px;
+        background: radial-gradient(ellipse at 50% -20%, rgba(255, 215, 160, 0.25), rgba(255, 110, 199, 0.12) 48%, transparent 78%);
         pointer-events: none;
         z-index: 9980;
     }
 
-    /* Hilo de micro-luces LED cálidas estilo diseñador (Fairy Lights) */
     .xmas-fairy-garland {
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
-        height: 36px;
+        height: 40px;
         pointer-events: none;
         z-index: 9990;
         overflow: hidden;
     }
-    .xmas-fairy-svg {
-        width: 100%;
-        height: 36px;
-        display: block;
-    }
+    .xmas-fairy-svg { width: 100%; height: 40px; display: block; }
     .xmas-fairy-dot {
         position: absolute;
-        width: 6px;
-        height: 6px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         background: #fff4d2;
-        box-shadow: 0 0 8px 2px rgba(255, 214, 130, 0.9), 0 0 18px 4px rgba(255, 140, 200, 0.55);
-        animation: xmasFairyGlow 2.4s ease-in-out infinite alternate;
+        box-shadow: 0 0 10px 3px rgba(255, 214, 130, 0.95), 0 0 20px 5px rgba(255, 140, 200, 0.6);
+        animation: xmasFairyGlow 2.2s ease-in-out infinite alternate;
     }
     @keyframes xmasFairyGlow {
-        0% { opacity: 0.35; transform: scale(0.75); }
-        100% { opacity: 1; transform: scale(1.25); }
+        0% { opacity: 0.4; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1.3); }
     }
 
-    /* Esferas Glassmorphism Rose-Gold minimalistas */
-    .xmas-glass-ornaments {
+    /* DECORACIONES DE COSTADOS (IZQUIERDO Y DERECHO) */
+    .xmas-side-decor {
         position: fixed;
         top: 0;
-        left: 0;
-        width: 100%;
+        bottom: 0;
+        width: 130px;
         pointer-events: none;
-        z-index: 9988;
+        z-index: 9987;
         display: flex;
+        flex-direction: column;
         justify-content: space-between;
-        padding: 0 18px;
+    }
+    .xmas-side-decor.left { left: 0; align-items: flex-start; }
+    .xmas-side-decor.right { right: 0; align-items: flex-end; }
+    @media (max-width: 991px) {
+        .xmas-side-decor { width: 58px; opacity: 0.88; }
+        .xmas-side-tree { display: none !important; }
+    }
+
+    .xmas-corner-cluster {
+        width: 100%;
+        position: relative;
+        padding-top: 10px;
+    }
+    .xmas-side-pine {
+        width: 115px;
+        height: auto;
+        filter: drop-shadow(0 0 14px rgba(255, 210, 140, 0.35));
+    }
+    .xmas-side-decor.right .xmas-side-pine {
+        transform: scaleX(-1);
+    }
+
+    .xmas-hang-row {
+        display: flex;
+        gap: 14px;
+        padding: 0 14px;
+        margin-top: -12px;
+    }
+    .xmas-side-decor.right .xmas-hang-row {
+        justify-content: flex-end;
     }
     .xmas-glass-drop {
         display: flex;
         flex-direction: column;
         align-items: center;
         transform-origin: top center;
-        animation: xmasLuxurySwing 5s ease-in-out infinite alternate;
+        animation: xmasLuxurySwing 4.6s ease-in-out infinite alternate;
     }
     .xmas-glass-thread {
-        width: 1px;
+        width: 1.5px;
         height: 34px;
-        background: linear-gradient(180deg, rgba(255, 218, 155, 0.8), rgba(255, 218, 155, 0.15));
+        background: linear-gradient(180deg, rgba(255, 222, 165, 0.9), rgba(255, 222, 165, 0.2));
     }
     .xmas-glass-orb {
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
-        background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), rgba(255, 180, 220, 0.32) 45%, rgba(255, 215, 140, 0.18) 85%);
-        backdrop-filter: blur(6px);
-        border: 1px solid rgba(255, 225, 175, 0.65);
-        box-shadow: 0 0 20px rgba(255, 195, 130, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.5);
+        background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.95), rgba(255, 175, 225, 0.45) 45%, rgba(255, 210, 130, 0.28) 85%);
+        border: 1.5px solid rgba(255, 228, 175, 0.8);
+        box-shadow: 0 0 22px rgba(255, 195, 140, 0.55), inset 0 0 10px rgba(255, 255, 255, 0.55);
+    }
+    .xmas-glass-orb.gold {
+        background: radial-gradient(circle at 30% 28%, #ffffff, rgba(255, 218, 135, 0.72) 50%, rgba(212, 145, 45, 0.35) 90%);
+    }
+    .xmas-side-tree {
+        width: 112px;
+        margin-bottom: 12px;
+        filter: drop-shadow(0 0 18px rgba(255, 215, 140, 0.45));
+        opacity: 0.92;
     }
     @keyframes xmasLuxurySwing {
-        0% { transform: rotate(-4deg); }
-        100% { transform: rotate(4deg); }
+        0% { transform: rotate(-5deg); }
+        100% { transform: rotate(5deg); }
     }
 
-    /* Canvas Bokeh & Polvo de Estrellas */
     #xmas-snow-canvas {
         position: fixed;
         inset: 0;
@@ -3347,30 +3378,63 @@
         z-index: 9985;
     }
 
-    /* Toque Luxury en cada tarjeta */
+    /* NIEVE AMONTONADA EN TARJETAS Y BOTONES */
     .card-servicio-wrapper {
         position: relative;
     }
     .card-servicio-wrapper .card-servicio {
-        border-color: rgba(255, 214, 153, 0.45) !important;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 185, 225, 0.15);
+        border-color: rgba(255, 224, 170, 0.55) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 190, 230, 0.2);
     }
+    .xmas-snow-cap-card {
+        position: absolute;
+        top: -9px;
+        left: 6px;
+        right: 6px;
+        height: 22px;
+        pointer-events: none;
+        z-index: 22;
+        transform-origin: bottom center;
+        animation: xmasSnowPileUp 5.5s ease-out forwards;
+        filter: drop-shadow(0 2px 6px rgba(210, 240, 255, 0.75));
+    }
+    .xmas-btn-snow-host {
+        position: relative !important;
+        overflow: visible !important;
+    }
+    .xmas-snow-cap-btn {
+        position: absolute;
+        top: -7px;
+        left: 8%;
+        width: 84%;
+        height: 13px;
+        pointer-events: none;
+        z-index: 15;
+        transform-origin: bottom center;
+        animation: xmasSnowPileUp 6.5s ease-out forwards;
+        filter: drop-shadow(0 1px 4px rgba(210, 240, 255, 0.7));
+    }
+    @keyframes xmasSnowPileUp {
+        0% { opacity: 0.25; transform: scaleY(0.2); }
+        100% { opacity: 0.98; transform: scaleY(1); }
+    }
+
     .xmas-luxury-crest {
         position: absolute;
-        top: 10px;
-        left: 10px;
+        top: 14px;
+        left: 12px;
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        background: linear-gradient(135deg, rgba(255, 232, 185, 0.22), rgba(255, 120, 200, 0.22));
+        background: linear-gradient(135deg, rgba(255, 232, 185, 0.26), rgba(255, 120, 200, 0.26));
         backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 224, 165, 0.65);
-        box-shadow: 0 0 14px rgba(255, 210, 140, 0.4);
+        border: 1px solid rgba(255, 224, 165, 0.7);
+        box-shadow: 0 0 14px rgba(255, 210, 140, 0.45);
         display: flex;
         align-items: center;
         justify-content: center;
         pointer-events: none;
-        z-index: 15;
+        z-index: 23;
     }
     .xmas-luxury-crest svg {
         width: 18px;
@@ -3381,49 +3445,142 @@
 
 <div class="xmas-luxury-aurora"></div>
 <canvas id="xmas-snow-canvas"></canvas>
+
 <div class="xmas-fairy-garland" id="xmas-fairy-garland">
-    <svg class="xmas-fairy-svg" viewBox="0 0 1200 36" preserveAspectRatio="none">
-        <path d="M0,4 Q150,28 300,6 T600,6 T900,6 T1200,6" fill="none" stroke="rgba(255, 220, 155, 0.35)" stroke-width="1.2"/>
+    <svg class="xmas-fairy-svg" viewBox="0 0 1200 40" preserveAspectRatio="none">
+        <path d="M0,4 Q150,30 300,6 T600,6 T900,6 T1200,6" fill="none" stroke="rgba(255, 220, 155, 0.42)" stroke-width="1.3"/>
     </svg>
 </div>
-<div class="xmas-glass-ornaments d-none d-sm-flex">
-    <div class="xmas-glass-drop">
-        <div class="xmas-glass-thread"></div>
-        <div class="xmas-glass-orb"></div>
+
+<!-- COSTADO IZQUIERDO -->
+<div class="xmas-side-decor left">
+    <div class="xmas-corner-cluster">
+        <svg class="xmas-side-pine" viewBox="0 0 140 160" fill="none">
+            <path d="M0,0 C45,10 85,32 118,68 C78,48 45,42 18,48 C48,68 74,95 86,128 C55,98 28,88 0,92 Z" fill="url(#pineGoldL)" opacity="0.88"/>
+            <path d="M12,18 L48,42 M26,42 L68,72 M10,64 L48,94" stroke="#ffe5a3" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+            <circle cx="48" cy="42" r="4" fill="#fff4d2"/>
+            <circle cx="88" cy="68" r="5" fill="#ffd6ec"/>
+            <circle cx="52" cy="96" r="4.5" fill="#ffe5a3"/>
+            <defs>
+                <linearGradient id="pineGoldL" x1="0" y1="0" x2="120" y2="130">
+                    <stop offset="0%" stop-color="#f6d365" stop-opacity="0.75"/>
+                    <stop offset="60%" stop-color="#ff85c8" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#4a154b" stop-opacity="0.2"/>
+                </linearGradient>
+            </defs>
+        </svg>
+        <div class="xmas-hang-row">
+            <div class="xmas-glass-drop">
+                <div class="xmas-glass-thread" style="height: 26px;"></div>
+                <div class="xmas-glass-orb"></div>
+            </div>
+            <div class="xmas-glass-drop" style="animation-delay: 1.2s;">
+                <div class="xmas-glass-thread" style="height: 52px;"></div>
+                <div class="xmas-glass-orb gold" style="width: 22px; height: 22px;"></div>
+            </div>
+        </div>
     </div>
-    <div class="xmas-glass-drop" style="animation-delay: 1.4s;">
-        <div class="xmas-glass-thread" style="height: 48px;"></div>
-        <div class="xmas-glass-orb" style="width: 22px; height: 22px;"></div>
+    <svg class="xmas-side-tree" viewBox="0 0 120 170" fill="none">
+        <polygon points="60,14 64,24 75,24 66,30 69,40 60,34 51,40 54,30 45,24 56,24" fill="#ffe5a3"/>
+        <path d="M60,34 L88,74 L32,74 Z" fill="url(#treeGradL)" stroke="#ffe5a3" stroke-width="1.2"/>
+        <path d="M60,62 L98,108 L22,108 Z" fill="url(#treeGradL)" stroke="#ffe5a3" stroke-width="1.2"/>
+        <path d="M60,92 L108,144 L12,144 Z" fill="url(#treeGradL)" stroke="#ffe5a3" stroke-width="1.2"/>
+        <rect x="52" y="144" width="16" height="18" rx="3" fill="#cfa052"/>
+        <circle cx="52" cy="64" r="3.5" fill="#fff4d2"/><circle cx="72" cy="94" r="4" fill="#ff99d6"/>
+        <circle cx="42" cy="126" r="4.5" fill="#ffe5a3"/><circle cx="78" cy="130" r="3.5" fill="#ffffff"/>
+        <defs>
+            <linearGradient id="treeGradL" x1="60" y1="30" x2="60" y2="150">
+                <stop offset="0%" stop-color="#ffe5a3" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#ff66b2" stop-opacity="0.25"/>
+            </linearGradient>
+        </defs>
+    </svg>
+</div>
+
+<!-- COSTADO DERECHO -->
+<div class="xmas-side-decor right">
+    <div class="xmas-corner-cluster" style="display:flex; flex-direction:column; align-items:flex-end;">
+        <svg class="xmas-side-pine" viewBox="0 0 140 160" fill="none">
+            <path d="M0,0 C45,10 85,32 118,68 C78,48 45,42 18,48 C48,68 74,95 86,128 C55,98 28,88 0,92 Z" fill="url(#pineGoldR)" opacity="0.88"/>
+            <path d="M12,18 L48,42 M26,42 L68,72 M10,64 L48,94" stroke="#ffe5a3" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+            <circle cx="48" cy="42" r="4" fill="#fff4d2"/>
+            <circle cx="88" cy="68" r="5" fill="#ffd6ec"/>
+            <circle cx="52" cy="96" r="4.5" fill="#ffe5a3"/>
+            <defs>
+                <linearGradient id="pineGoldR" x1="0" y1="0" x2="120" y2="130">
+                    <stop offset="0%" stop-color="#f6d365" stop-opacity="0.75"/>
+                    <stop offset="60%" stop-color="#ff85c8" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#4a154b" stop-opacity="0.2"/>
+                </linearGradient>
+            </defs>
+        </svg>
+        <div class="xmas-hang-row">
+            <div class="xmas-glass-drop" style="animation-delay: 0.6s;">
+                <div class="xmas-glass-thread" style="height: 46px;"></div>
+                <div class="xmas-glass-orb gold" style="width: 22px; height: 22px;"></div>
+            </div>
+            <div class="xmas-glass-drop" style="animation-delay: 1.7s;">
+                <div class="xmas-glass-thread" style="height: 28px;"></div>
+                <div class="xmas-glass-orb"></div>
+            </div>
+        </div>
     </div>
+    <svg class="xmas-side-tree" viewBox="0 0 120 170" fill="none">
+        <polygon points="60,14 64,24 75,24 66,30 69,40 60,34 51,40 54,30 45,24 56,24" fill="#ffe5a3"/>
+        <path d="M60,34 L88,74 L32,74 Z" fill="url(#treeGradR)" stroke="#ffe5a3" stroke-width="1.2"/>
+        <path d="M60,62 L98,108 L22,108 Z" fill="url(#treeGradR)" stroke="#ffe5a3" stroke-width="1.2"/>
+        <path d="M60,92 L108,144 L12,144 Z" fill="url(#treeGradR)" stroke="#ffe5a3" stroke-width="1.2"/>
+        <rect x="52" y="144" width="16" height="18" rx="3" fill="#cfa052"/>
+        <circle cx="65" cy="64" r="3.5" fill="#fff4d2"/><circle cx="48" cy="96" r="4" fill="#ff99d6"/>
+        <circle cx="76" cy="128" r="4.5" fill="#ffe5a3"/><circle cx="40" cy="130" r="3.5" fill="#ffffff"/>
+        <defs>
+            <linearGradient id="treeGradR" x1="60" y1="30" x2="60" y2="150">
+                <stop offset="0%" stop-color="#ffe5a3" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#ff66b2" stop-opacity="0.25"/>
+            </linearGradient>
+        </defs>
+    </svg>
 </div>
 
 <script>
     (function initLuxuryHoliday() {
-        // 1. Micro-luces Fairy Lights distribuidas con altura ondulada
+        // 1. Micro-luces Fairy Lights superiores
         const garland = document.getElementById('xmas-fairy-garland');
         if (garland) {
-            const count = Math.max(18, Math.floor(window.innerWidth / 52));
+            const count = Math.max(20, Math.floor(window.innerWidth / 46));
             for (let i = 0; i < count; i++) {
                 const pct = ((i + 0.5) / count) * 100;
-                const waveY = 7 + Math.abs(Math.sin((i / count) * Math.PI * 4)) * 14;
+                const waveY = 7 + Math.abs(Math.sin((i / count) * Math.PI * 4)) * 16;
                 const dot = document.createElement('div');
                 dot.className = 'xmas-fairy-dot';
                 dot.style.left = pct + '%';
                 dot.style.top = waveY + 'px';
-                dot.style.animationDelay = ((i * 0.27) % 2.4).toFixed(2) + 's';
-                if (i % 3 === 0) {
-                    dot.style.background = '#ffd6ec';
-                }
+                dot.style.animationDelay = ((i * 0.25) % 2.2).toFixed(2) + 's';
+                if (i % 3 === 0) dot.style.background = '#ffd6ec';
                 garland.appendChild(dot);
             }
         }
 
-        // 2. Sello Cristalino Champagne-Gold en cada tarjeta (sin tapar etiqueta de oferta)
+        // 2. Nieve amontonada en tarjetas + sello cristalino dorado
+        const snowPileCardSvg = '<svg viewBox="0 0 300 26" preserveAspectRatio="none" style="width:100%;height:100%;">' +
+            '<path d="M0,18 Q25,2 55,14 T115,10 T175,14 T235,8 T300,18 L300,26 L0,26 Z" fill="rgba(255,255,255,0.95)"/>' +
+            '<path d="M12,19 Q45,9 82,17 T155,13 T230,16 T290,19" fill="none" stroke="rgba(205,238,255,0.85)" stroke-width="2"/>' +
+            '</svg>';
+        const snowPileBtnSvg = '<svg viewBox="0 0 200 16" preserveAspectRatio="none" style="width:100%;height:100%;">' +
+            '<path d="M0,13 Q20,2 48,10 T105,6 T158,10 T200,13 L200,16 L0,16 Z" fill="rgba(255,255,255,0.94)"/>' +
+            '</svg>';
         const snowflakeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffe5a3" stroke-width="1.6" stroke-linecap="round">' +
             '<line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>' +
             '<line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="4.9" y2="19.1"/>' +
             '<circle cx="12" cy="12" r="2.2" fill="#fff3d1" stroke="none"/></svg>';
+
         document.querySelectorAll('.card-servicio-wrapper').forEach(wrapper => {
+            if (!wrapper.querySelector('.xmas-snow-cap-card')) {
+                const cap = document.createElement('div');
+                cap.className = 'xmas-snow-cap-card';
+                cap.innerHTML = snowPileCardSvg;
+                wrapper.appendChild(cap);
+            }
             if (!wrapper.querySelector('.xmas-luxury-crest')) {
                 const crest = document.createElement('div');
                 crest.className = 'xmas-luxury-crest';
@@ -3432,7 +3589,18 @@
             }
         });
 
-        // 3. Particulas Bokeh Champagne + Polvo de Estrellas (2 planos de profundidad)
+        // 3. Nieve amontonada encima de los botones del catalogo
+        document.querySelectorAll('.card-servicio button, .card-servicio a.btn, .titulo-categoria').forEach(btn => {
+            if (!btn.querySelector('.xmas-snow-cap-btn')) {
+                btn.classList.add('xmas-btn-snow-host');
+                const cap = document.createElement('div');
+                cap.className = 'xmas-snow-cap-btn';
+                cap.innerHTML = snowPileBtnSvg;
+                btn.appendChild(cap);
+            }
+        });
+
+        // 4. Nieve bien visible (copos blancos brillantes + bokeh champagne + estrellas)
         const canvas = document.getElementById('xmas-snow-canvas');
         if (canvas && canvas.getContext) {
             const ctx = canvas.getContext('2d');
@@ -3443,31 +3611,32 @@
                 h = canvas.height = window.innerHeight;
             });
 
-            const particles = Array.from({ length: 48 }, (_, idx) => {
-                const isBokeh = idx < 14;
-                const isGold = idx % 3 === 0;
+            const particles = Array.from({ length: 92 }, (_, idx) => {
+                const isBokeh = idx < 16;
+                const isStar = !isBokeh && idx % 6 === 0;
+                const isGold = idx % 4 === 0;
                 return {
                     x: Math.random() * w,
                     y: Math.random() * h,
-                    r: isBokeh ? (6 + Math.random() * 10) : (1.1 + Math.random() * 2.1),
-                    vy: isBokeh ? (0.28 + Math.random() * 0.4) : (0.55 + Math.random() * 0.9),
-                    vx: (Math.random() - 0.5) * 0.35,
+                    r: isBokeh ? (7 + Math.random() * 11) : (2.2 + Math.random() * 3.0),
+                    vy: isBokeh ? (0.4 + Math.random() * 0.5) : (0.95 + Math.random() * 1.45),
+                    vx: (Math.random() - 0.5) * 0.55,
                     phase: Math.random() * Math.PI * 2,
                     isBokeh,
-                    isStar: !isBokeh && idx % 5 === 0,
-                    color: isGold ? '255, 218, 148' : (idx % 2 === 0 ? '255, 240, 250' : '255, 255, 255')
+                    isStar,
+                    color: isGold ? '255, 224, 155' : '255, 255, 255'
                 };
             });
 
             let tick = 0;
             function renderLuxurySnow() {
-                tick += 0.025;
+                tick += 0.03;
                 ctx.clearRect(0, 0, w, h);
                 for (const p of particles) {
-                    const pulse = 0.55 + 0.45 * Math.sin(tick + p.phase);
+                    const pulse = 0.65 + 0.35 * Math.sin(tick + p.phase);
                     if (p.isBokeh) {
                         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-                        grad.addColorStop(0, 'rgba(' + p.color + ',' + (0.22 * pulse).toFixed(3) + ')');
+                        grad.addColorStop(0, 'rgba(' + p.color + ',' + (0.34 * pulse).toFixed(3) + ')');
                         grad.addColorStop(1, 'rgba(' + p.color + ', 0)');
                         ctx.fillStyle = grad;
                         ctx.beginPath();
@@ -3476,8 +3645,8 @@
                     } else if (p.isStar) {
                         ctx.save();
                         ctx.translate(p.x, p.y);
-                        ctx.fillStyle = 'rgba(' + p.color + ',' + (0.85 * pulse).toFixed(3) + ')';
-                        const s = p.r * 2.2;
+                        ctx.fillStyle = 'rgba(' + p.color + ',' + (0.95 * pulse).toFixed(3) + ')';
+                        const s = p.r * 2.1;
                         ctx.beginPath();
                         ctx.moveTo(0, -s); ctx.lineTo(s * 0.25, -s * 0.25);
                         ctx.lineTo(s, 0); ctx.lineTo(s * 0.25, s * 0.25);
@@ -3487,13 +3656,17 @@
                         ctx.fill();
                         ctx.restore();
                     } else {
+                        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.5);
+                        grad.addColorStop(0, 'rgba(255, 255, 255, ' + (0.96 * pulse).toFixed(3) + ')');
+                        grad.addColorStop(0.6, 'rgba(235, 248, 255, ' + (0.55 * pulse).toFixed(3) + ')');
+                        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                        ctx.fillStyle = grad;
                         ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(' + p.color + ',' + (0.7 * pulse).toFixed(3) + ')';
+                        ctx.arc(p.x, p.y, p.r * 1.5, 0, Math.PI * 2);
                         ctx.fill();
                     }
                     p.y += p.vy;
-                    p.x += p.vx + Math.sin(tick + p.phase) * 0.15;
+                    p.x += p.vx + Math.sin(tick + p.phase) * 0.22;
                     if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
                     if (p.x > w + 20) p.x = -20;
                     if (p.x < -20) p.x = w + 20;
