@@ -1612,9 +1612,9 @@
                         <a href="/livi/" target="_blank" class="btn btn-info fw-bold text-dark">
                             <i class="bi bi-display me-1"></i> Abrir Tótem Livi (TV)
                         </a>
-                        <a href="/livi/admin" target="_blank" class="btn btn-outline-warning fw-bold">
+                        <button type="button" class="btn btn-outline-warning fw-bold" onclick="document.getElementById('livi-remote-card').scrollIntoView({behavior:'smooth'})">
                             <i class="bi bi-controller me-1"></i> Control Remoto 3D
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -1632,7 +1632,11 @@
                                     <label class="form-label text-white-50 small mb-1">PIN de Seguridad Admin (si no hay sesión activa)</label>
                                     <input type="password" id="livi-admin-pin" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="PIN Admin (ej. 777777)">
                                 </div>
-                                <div class="col-12 col-sm-6 d-flex align-items-end">
+                                <div class="col-12 col-sm-6 d-flex flex-column justify-content-end gap-1">
+                                    <div class="form-check form-switch text-white">
+                                        <input class="form-check-input" type="checkbox" id="livi-admin-voice-reply" checked>
+                                        <label class="form-check-label small" for="livi-admin-voice-reply">Responder con voz aquí</label>
+                                    </div>
                                     <div class="form-check form-switch text-white">
                                         <input class="form-check-input" type="checkbox" id="livi-speak-totem">
                                         <label class="form-check-label small" for="livi-speak-totem">También decirlo en el Tótem (TV)</label>
@@ -1683,6 +1687,26 @@
                             <button class="btn btn-warning w-100 fw-bold text-dark" onclick="enviarVozTotem('HAPPY')">
                                 <i class="bi bi-volume-up-fill me-1"></i> DECIR EN EL TÓTEM AHORA
                             </button>
+                        </div>
+                    </div>
+
+                    <!-- FILA INFERIOR: CONTROL REMOTO 3D INTEGRADO EN LA MISMA SECCIÓN -->
+                    <div class="col-12" id="livi-remote-card">
+                        <div class="grid-card p-3" style="border-left: 4px solid var(--cyan-neon) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                <h5 class="fw-bold m-0 text-white">
+                                    <i class="bi bi-controller text-warning me-2"></i>Control Remoto 3D de Livi (Integrado)
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-info" onclick="document.getElementById('livi-remote-iframe').src='/livi/admin'">
+                                        <i class="bi bi-arrow-clockwise me-1"></i> Recargar
+                                    </button>
+                                    <a href="/livi/admin" target="_blank" class="btn btn-sm btn-outline-light">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i> Pantalla completa
+                                    </a>
+                                </div>
+                            </div>
+                            <iframe id="livi-remote-iframe" src="/livi/admin" title="Control Remoto 3D Livi" style="width: 100%; height: 760px; border: 1px solid rgba(0,229,255,0.25); border-radius: 12px; background: #090314;"></iframe>
                         </div>
                     </div>
                 </div>
@@ -1800,12 +1824,47 @@
                 document.getElementById('livi-confirm-text').textContent = data.confirmSummary || data.reply;
                 confirmBox.classList.remove('d-none');
             }
-            let html = '<div class="fw-bold text-info mb-2">' + (data.reply || '') + '</div>';
+            const replyText = data.reply || '';
+            let html = '<div class="fw-bold text-info mb-2">' + replyText + '</div>';
             if (data.data !== null && data.data !== undefined) {
                 html += '<pre class="text-white-50 small mb-0" style="max-height:240px; overflow:auto;">'
                       + JSON.stringify(data.data, null, 2) + '</pre>';
             }
             box.innerHTML = html;
+
+            if (replyText && document.getElementById('livi-admin-voice-reply')?.checked) {
+                speakLiviAdminReply(replyText);
+            }
+        }
+
+        let liviAdminAudio = null;
+        async function speakLiviAdminReply(text) {
+            try {
+                if (liviAdminAudio) {
+                    liviAdminAudio.pause();
+                    liviAdminAudio = null;
+                }
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+                const res = await fetch('/api/tts?text=' + encodeURIComponent(text));
+                if (res.ok && res.status === 200) {
+                    const blob = await res.blob();
+                    if (blob.size > 0) {
+                        const url = URL.createObjectURL(blob);
+                        liviAdminAudio = new Audio(url);
+                        liviAdminAudio.onended = () => URL.revokeObjectURL(url);
+                        await liviAdminAudio.play();
+                        return;
+                    }
+                }
+            } catch (ignored) {}
+
+            if ('speechSynthesis' in window) {
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'es-CL';
+                u.rate = 1.03;
+                window.speechSynthesis.speak(u);
+            }
         }
 
         async function enviarVozTotem(emotion) {
