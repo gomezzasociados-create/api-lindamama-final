@@ -68,7 +68,9 @@ public class GestureCatalogService {
             new GestureDefinition("GUINO_COQUETO", "ADORABLE", "😉", "Guiño Coqueto", Emotion.BLUSH_WINK, "BLOW_KISS", "CHIRP_KISS", 4000),
             new GestureDefinition("OJOS_DIAMANTE", "ADORABLE", "💎", "Ojos de Diamante", Emotion.DIAMOND_EYES, "VICTORY", "CHIRP_LOVE", 4000),
             new GestureDefinition("PICADA_LENGUITA", "GRACIOSO", "😜", "Picada + Estrella + Lengua", Emotion.SPARKLE_WINK, "SHAKA", "CHIRP_FUNNY", 4200),
-            new GestureDefinition("GATITA_COQUETA", "ADORABLE", "😺", "Ojitos de Gatita", Emotion.CAT_EYES, "LOVE_SIGN", "CHIRP_KISS", 4000)
+            new GestureDefinition("GATITA_COQUETA", "ADORABLE", "😺", "Ojitos de Gatita", Emotion.CAT_EYES, "LOVE_SIGN", "CHIRP_KISS", 4000),
+            new GestureDefinition("LASER_SHOW_PARTY", "LOCO", "🪩", "16. Laser Show Fiesta", Emotion.LASER_PARTY, "DOUBLE_WAVE", "CHIRP_FUNNY", 5000),
+            new GestureDefinition("BATERIA_BAJA", "GRACIOSO", "🪫", "20. Batería Baja", Emotion.LOW_BATTERY, "NONE", "CHIRP_DIZZY", 4500)
     );
 
     public List<GestureDefinition> listAll() {

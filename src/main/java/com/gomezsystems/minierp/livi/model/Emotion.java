@@ -19,7 +19,9 @@ public enum Emotion {
     BLUSH_WINK,
     DIAMOND_EYES,
     SPARKLE_WINK,
-    CAT_EYES;
+    CAT_EYES,
+    LASER_PARTY,
+    LOW_BATTERY;
 
     public static Emotion fromStringOrDefault(String value, Emotion fallback) {
         if (value == null || value.isBlank()) {
