@@ -337,6 +337,79 @@
       color: var(--gold-light);
     }
 
+    .te-esperamos {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fffbe6 0%, #ffe666 40%, #f3d778 75%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(255, 224, 102, 0.55));
+      animation: popGlow 0.7s ease-out both;
+    }
+
+    @keyframes popGlow {
+      0% { opacity: 0; transform: scale(0.75); }
+      65% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Escenario del beso volando hacia la pantalla */
+    .kiss-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .kiss-stage.active {
+      display: flex;
+    }
+
+    .kiss-sender {
+      position: absolute;
+      font-size: 64px;
+      animation: senderPop 1.4s ease-out forwards;
+      filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.55));
+    }
+
+    .kiss-flying {
+      position: absolute;
+      font-size: 70px;
+      animation: flyKissToScreen 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 0 26px rgba(255, 64, 110, 0.75));
+    }
+
+    @keyframes senderPop {
+      0% { opacity: 0; transform: scale(0.4) translateY(30px); }
+      22% { opacity: 1; transform: scale(1.12) translateY(0); }
+      70% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.85) translateY(-12px); }
+    }
+
+    @keyframes flyKissToScreen {
+      0% {
+        opacity: 0;
+        transform: scale(0.25) translateY(10px) rotate(-10deg);
+      }
+      18% {
+        opacity: 1;
+        transform: scale(1.1) translateY(-10px) rotate(6deg);
+      }
+      65% {
+        opacity: 0.95;
+        transform: scale(3.4) translateY(-18px) rotate(-4deg);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(6.8) translateY(-24px) rotate(8deg);
+      }
+    }
+
     .footer-brand {
       margin-top: 24px;
       font-size: 11.5px;
@@ -397,13 +470,19 @@
 
     <div id="successView" class="success-view">
       <div class="check-circle">✓</div>
-      <h2 style="font-size: 21px; color: #fff3c4;">¡Asistencia Confirmada!</h2>
-      <p id="successMsg" style="font-size: 14px; line-height: 1.5; color: rgba(255,249,240,0.9);"></p>
+      <h2 class="te-esperamos">✨ ¡Te esperamos! ✨</h2>
+      <p style="font-size: 16px; font-weight: 700; color: #fff3c4;">¡Asistencia Confirmada!</p>
+      <p id="successMsg" style="font-size: 14px; line-height: 1.5; color: rgba(255,249,240,0.92);"></p>
       <div id="claimCode" class="code-pill"></div>
     </div>
 
     <p class="footer-brand">ANFITRIÓN CRISLEY PAREDES</p>
   </main>
+
+  <div id="kissStage" class="kiss-stage" aria-hidden="true">
+    <span class="kiss-sender">😘</span>
+    <span class="kiss-flying">💋</span>
+  </div>
 
   <script>
     (function () {
@@ -415,6 +494,16 @@
       const successView = document.getElementById('successView');
       const successMsg = document.getElementById('successMsg');
       const claimCode = document.getElementById('claimCode');
+      const kissStage = document.getElementById('kissStage');
+
+      function launchKiss() {
+        kissStage.classList.remove('active');
+        void kissStage.offsetWidth;
+        kissStage.classList.add('active');
+        setTimeout(() => {
+          kissStage.classList.remove('active');
+        }, 2200);
+      }
 
       function showError(msg) {
         errorBox.textContent = msg;
@@ -451,6 +540,7 @@
             'Gracias, ' + data.fullName + '. Tu asistencia quedó registrada. ¡Te esperamos con tus prendas en rojo y dorado!';
           claimCode.textContent = 'Registro #' + (data.claimId || 'OK');
           successView.style.display = 'flex';
+          launchKiss();
         } catch (err) {
           showError(err.message || 'Error de conexión. Intenta nuevamente.');
           btn.disabled = false;
