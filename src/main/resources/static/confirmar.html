@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Confirmación de Asistencia | Gala Rojo y Dorado</title>
+  <title>Confirmación de Asistencia | Cumpleaños Rojo y Dorado</title>
   <style>
     :root {
-      --red-deep: #2a0408;
-      --red-mid: #5c0a14;
+      --red-deep: #240307;
+      --red-mid: #5a0812;
       --red-bright: #9e1222;
-      --gold-light: #fceabb;
+      --gold-light: #fff3c4;
       --gold-main: #d4af37;
       --gold-dark: #aa8220;
+      --neon-yellow: #ffe600;
       --text-light: #fff9f0;
     }
 
@@ -25,82 +26,154 @@
       min-height: 100vh;
       font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(circle at top right, rgba(212, 175, 55, 0.22), transparent 45%),
-        radial-gradient(circle at bottom left, rgba(158, 18, 34, 0.45), transparent 50%),
-        linear-gradient(155deg, #1b0205 0%, var(--red-deep) 45%, #3d060d 100%);
+        radial-gradient(circle at 18% 15%, rgba(252, 234, 187, 0.16), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(158, 18, 34, 0.45), transparent 52%),
+        linear-gradient(155deg, #160204 0%, var(--red-deep) 48%, #3c060d 100%);
       color: var(--text-light);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Sutiles destellos dorados de cumpleaños en el fondo */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 24%, rgba(255, 243, 196, 0.55) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 72%, rgba(212, 175, 55, 0.5) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 76% 20%, rgba(255, 243, 196, 0.5) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 88% 64%, rgba(212, 175, 55, 0.55) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 48% 12%, rgba(255, 243, 196, 0.45) 50%, transparent 100%),
+        radial-gradient(2px 2px at 64% 86%, rgba(212, 175, 55, 0.45) 50%, transparent 100%);
+      opacity: 0.85;
     }
 
     .card {
+      position: relative;
       width: 100%;
-      max-width: 430px;
-      background: linear-gradient(180deg, rgba(48, 5, 11, 0.94), rgba(28, 3, 7, 0.97));
-      border: 1.5px solid rgba(212, 175, 55, 0.55);
-      border-radius: 24px;
-      padding: 32px 26px;
+      max-width: 440px;
+      background: linear-gradient(180deg, rgba(52, 5, 12, 0.95), rgba(26, 3, 7, 0.98));
+      border: 1.5px solid rgba(229, 193, 88, 0.65);
+      border-radius: 26px;
+      padding: 34px 26px 28px;
       box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.6),
-        0 0 35px rgba(212, 175, 55, 0.16),
-        inset 0 1px 0 rgba(252, 234, 187, 0.22);
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(212, 175, 55, 0.2),
+        inset 0 0 24px rgba(212, 175, 55, 0.08),
+        inset 0 1px 0 rgba(255, 243, 196, 0.35);
       text-align: center;
+      z-index: 1;
     }
+
+    /* Marco interior dorado elegante */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 20px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      pointer-events: none;
+    }
+
+    .corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(243, 215, 120, 0.78);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+    .corner.tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+    .corner.bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+    .corner.br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 7px 16px;
       border-radius: 999px;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(158, 18, 34, 0.32));
+      border: 1px solid rgba(243, 215, 120, 0.6);
       color: var(--gold-light);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
     }
 
     h1 {
-      font-size: 26px;
+      font-size: 27px;
       font-weight: 800;
-      line-height: 1.2;
-      background: linear-gradient(135deg, #fff4d2 0%, #e5c158 50%, #c69320 100%);
+      line-height: 1.18;
+      background: linear-gradient(135deg, #fff9e0 0%, #f3d778 45%, #d4af37 80%, #fceabb 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px auto 14px;
+      width: 72%;
+    }
+
+    .gold-divider span.line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(243, 215, 120, 0.75), transparent);
+    }
+
+    .gold-divider span.diamond {
+      width: 7px;
+      height: 7px;
+      background: #f3d778;
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px rgba(243, 215, 120, 0.8);
     }
 
     .subtitle {
       font-size: 14px;
-      color: rgba(255, 249, 240, 0.85);
+      color: rgba(255, 249, 240, 0.88);
       line-height: 1.5;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .theme-box {
-      background: linear-gradient(135deg, rgba(158, 18, 34, 0.35), rgba(212, 175, 55, 0.14));
-      border: 1px solid rgba(212, 175, 55, 0.42);
+      background: linear-gradient(135deg, rgba(158, 18, 34, 0.38), rgba(212, 175, 55, 0.16));
+      border: 1px solid rgba(243, 215, 120, 0.52);
       border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 24px;
+      padding: 15px 16px;
+      margin-bottom: 22px;
       text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255, 243, 196, 0.18);
     }
 
     .theme-title {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--gold-light);
       margin-bottom: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
     }
 
     .swatches {
@@ -113,23 +186,23 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(255, 243, 196, 0.7);
       display: inline-block;
     }
 
     .swatch.red { background: #c8102e; }
-    .swatch.gold { background: #d4af37; }
+    .swatch.gold { background: #e5c158; }
 
     .theme-desc {
       font-size: 13.5px;
-      line-height: 1.45;
-      color: rgba(255, 245, 232, 0.92);
+      line-height: 1.48;
+      color: rgba(255, 245, 232, 0.94);
     }
 
     form {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 15px;
       text-align: left;
     }
 
@@ -145,8 +218,8 @@
       width: 100%;
       padding: 14px 16px;
       border-radius: 14px;
-      border: 1.5px solid rgba(212, 175, 55, 0.45);
-      background: rgba(15, 2, 4, 0.72);
+      border: 1.5px solid rgba(229, 193, 88, 0.55);
+      background: rgba(16, 2, 4, 0.76);
       color: #ffffff;
       font-size: 16px;
       outline: none;
@@ -154,28 +227,56 @@
     }
 
     input[type="text"]::placeholder {
-      color: rgba(255, 240, 220, 0.42);
+      color: rgba(255, 240, 220, 0.44);
     }
 
     input[type="text"]:focus {
       border-color: var(--gold-light);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.26);
+    }
+
+    .btn-neon-wrap {
+      position: relative;
+      margin-top: 6px;
+      border-radius: 16px;
+    }
+
+    /* Luz neón amarilla de fondo */
+    .btn-neon-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 18px;
+      background: radial-gradient(circle, rgba(255, 234, 0, 0.85) 0%, rgba(255, 215, 0, 0.45) 60%, transparent 100%);
+      filter: blur(14px);
+      z-index: 0;
+      opacity: 0.92;
+      transition: opacity 0.2s, filter 0.2s;
+    }
+
+    .btn-neon-wrap:hover::before {
+      opacity: 1;
+      filter: blur(18px);
     }
 
     button[type="submit"] {
+      position: relative;
+      z-index: 1;
       width: 100%;
       padding: 15px 20px;
-      border: none;
+      border: 1.5px solid #fff3a1;
       border-radius: 14px;
-      background: linear-gradient(135deg, #f3d778 0%, #d4af37 50%, #b3861b 100%);
-      color: #2b0408;
+      background: linear-gradient(135deg, #fff066 0%, #f5cf38 48%, #d4af37 100%);
+      color: #290307;
       font-size: 16px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);
+      box-shadow:
+        0 0 18px rgba(255, 230, 0, 0.72),
+        0 0 36px rgba(255, 214, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
       transition: transform 0.15s, filter 0.2s, opacity 0.2s;
-      margin-top: 4px;
     }
 
     button[type="submit"]:hover:not(:disabled) {
@@ -215,21 +316,21 @@
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #f3d778, #d4af37);
+      background: linear-gradient(135deg, #fff066, #d4af37);
       color: #2b0408;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 30px;
       font-weight: 900;
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.45);
+      box-shadow: 0 0 28px rgba(255, 230, 0, 0.55);
     }
 
     .code-pill {
       padding: 6px 14px;
       border-radius: 10px;
-      background: rgba(212, 175, 55, 0.15);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(243, 215, 120, 0.5);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       font-weight: 700;
@@ -237,18 +338,30 @@
     }
 
     .footer-brand {
-      margin-top: 22px;
+      margin-top: 24px;
       font-size: 11.5px;
-      color: rgba(252, 234, 187, 0.55);
-      letter-spacing: 0.6px;
+      font-weight: 700;
+      color: rgba(243, 215, 120, 0.78);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="badge">✨ Invitación Especial</div>
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <div class="badge">🎂 Celebración de Cumpleaños ✨</div>
     <h1>Confirma tu Asistencia</h1>
-    <p class="subtitle">Nos encantará contar contigo en nuestra celebración.</p>
+    <div class="gold-divider" aria-hidden="true">
+      <span class="line"></span>
+      <span class="diamond"></span>
+      <span class="line"></span>
+    </div>
+    <p class="subtitle">Será un honor celebrar juntos este cumpleaños tan especial.</p>
 
     <section class="theme-box" aria-label="Temática del evento">
       <div class="theme-title">
@@ -276,18 +389,20 @@
           maxlength="120"
         />
         <div id="errorBox" class="error"></div>
-        <button id="submitBtn" type="submit">Confirmar</button>
+        <div class="btn-neon-wrap">
+          <button id="submitBtn" type="submit">Confirmar</button>
+        </div>
       </form>
     </div>
 
     <div id="successView" class="success-view">
       <div class="check-circle">✓</div>
-      <h2 style="font-size: 21px; color: #fceabb;">¡Asistencia Confirmada!</h2>
+      <h2 style="font-size: 21px; color: #fff3c4;">¡Asistencia Confirmada!</h2>
       <p id="successMsg" style="font-size: 14px; line-height: 1.5; color: rgba(255,249,240,0.9);"></p>
       <div id="claimCode" class="code-pill"></div>
     </div>
 
-    <p class="footer-brand">LINDA MAMÁ SPA • ANFITRIÓN LIVI</p>
+    <p class="footer-brand">ANFITRIÓN CRISLEY PAREDES</p>
   </main>
 
   <script>

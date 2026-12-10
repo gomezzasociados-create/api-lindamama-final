@@ -15,9 +15,4 @@ public class LiviRouteController {
     public String forwardConfirmarPage() {
         return "forward:/confirmar.html";
     }
-
-    @GetMapping({"/confirmar-qr", "/confirmar-qr/"})
-    public String forwardConfirmarQrPage() {
-        return "forward:/confirmar-qr.html";
-    }
 }
