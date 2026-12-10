@@ -119,6 +119,41 @@ public class GalaPrizeController {
         return ResponseEntity.ok(result);
     }
 
+    @PostMapping("/confirm-attendance")
+    public ResponseEntity<GalaPrizeClaimResponse> confirmAttendance(@RequestBody Map<String, String> req) {
+        String rawName = req != null ? req.get("fullName") : null;
+        if (rawName == null || rawName.isBlank()) {
+            return ResponseEntity.badRequest().body(
+                    new GalaPrizeClaimResponse(
+                            false,
+                            "Por favor ingresa tu nombre para confirmar asistencia.",
+                            false,
+                            "",
+                            "",
+                            "",
+                            "",
+                            System.currentTimeMillis()
+                    )
+            );
+        }
+
+        String claimId = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        GalaPrizeClaimResponse result = new GalaPrizeClaimResponse(
+                true,
+                "¡Asistencia confirmada! Te esperamos con prendas en colores rojo y dorado.",
+                false,
+                claimId,
+                rawName.trim(),
+                "",
+                "Confirmación Asistencia (Rojo y Dorado)",
+                System.currentTimeMillis()
+        );
+        claims.add(0, result);
+        saveClaimsToDisk();
+        broker.convertAndSend("/topic/gala-leads", result);
+        return ResponseEntity.ok(result);
+    }
+
     @GetMapping("/leads")
     public List<GalaPrizeClaimResponse> listClaims() {
         return claims;

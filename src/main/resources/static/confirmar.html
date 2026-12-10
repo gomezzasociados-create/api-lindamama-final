@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Confirmación de Asistencia | Gala Rojo y Dorado</title>
+  <style>
+    :root {
+      --red-deep: #2a0408;
+      --red-mid: #5c0a14;
+      --red-bright: #9e1222;
+      --gold-light: #fceabb;
+      --gold-main: #d4af37;
+      --gold-dark: #aa8220;
+      --text-light: #fff9f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.22), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(158, 18, 34, 0.45), transparent 50%),
+        linear-gradient(155deg, #1b0205 0%, var(--red-deep) 45%, #3d060d 100%);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(180deg, rgba(48, 5, 11, 0.94), rgba(28, 3, 7, 0.97));
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        0 0 35px rgba(212, 175, 55, 0.16),
+        inset 0 1px 0 rgba(252, 234, 187, 0.22);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff4d2 0%, #e5c158 50%, #c69320 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: rgba(255, 249, 240, 0.85);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .theme-box {
+      background: linear-gradient(135deg, rgba(158, 18, 34, 0.35), rgba(212, 175, 55, 0.14));
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .theme-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .swatches {
+      display: inline-flex;
+      gap: 5px;
+      vertical-align: middle;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      display: inline-block;
+    }
+
+    .swatch.red { background: #c8102e; }
+    .swatch.gold { background: #d4af37; }
+
+    .theme-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: rgba(255, 245, 232, 0.92);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gold-light);
+      letter-spacing: 0.4px;
+      margin-bottom: -6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      background: rgba(15, 2, 4, 0.72);
+      color: #ffffff;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]::placeholder {
+      color: rgba(255, 240, 220, 0.42);
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f3d778 0%, #d4af37 50%, #b3861b 100%);
+      color: #2b0408;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);
+      transition: transform 0.15s, filter 0.2s, opacity 0.2s;
+      margin-top: 4px;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    button[type="submit"]:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .success-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 4px;
+    }
+
+    .check-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f3d778, #d4af37);
+      color: #2b0408;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.45);
+    }
+
+    .code-pill {
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .footer-brand {
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: rgba(252, 234, 187, 0.55);
+      letter-spacing: 0.6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">✨ Invitación Especial</div>
+    <h1>Confirma tu Asistencia</h1>
+    <p class="subtitle">Nos encantará contar contigo en nuestra celebración.</p>
+
+    <section class="theme-box" aria-label="Temática del evento">
+      <div class="theme-title">
+        <span class="swatches">
+          <span class="swatch red"></span>
+          <span class="swatch gold"></span>
+        </span>
+        Temática: Colores Rojo y Dorado
+      </div>
+      <p class="theme-desc">
+        ¡Participa con nosotros! Te invitamos a asistir vistiendo prendas de color <strong>rojo y/o dorado</strong> si es posible.
+      </p>
+    </section>
+
+    <div id="formContainer">
+      <form id="confirmForm" novalidate>
+        <label for="fullName">Tu nombre completo</label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          placeholder="Ej: María Pérez"
+          autocomplete="name"
+          required
+          maxlength="120"
+        />
+        <div id="errorBox" class="error"></div>
+        <button id="submitBtn" type="submit">Confirmar</button>
+      </form>
+    </div>
+
+    <div id="successView" class="success-view">
+      <div class="check-circle">✓</div>
+      <h2 style="font-size: 21px; color: #fceabb;">¡Asistencia Confirmada!</h2>
+      <p id="successMsg" style="font-size: 14px; line-height: 1.5; color: rgba(255,249,240,0.9);"></p>
+      <div id="claimCode" class="code-pill"></div>
+    </div>
+
+    <p class="footer-brand">LINDA MAMÁ SPA • ANFITRIÓN LIVI</p>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('confirmForm');
+      const input = document.getElementById('fullName');
+      const btn = document.getElementById('submitBtn');
+      const errorBox = document.getElementById('errorBox');
+      const formContainer = document.getElementById('formContainer');
+      const successView = document.getElementById('successView');
+      const successMsg = document.getElementById('successMsg');
+      const claimCode = document.getElementById('claimCode');
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errorBox.style.display = 'none';
+
+        const fullName = input.value.trim();
+        if (!fullName) {
+          showError('Por favor ingresa tu nombre para confirmar.');
+          input.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Confirmando...';
+
+        try {
+          const resp = await fetch('/api/gala/confirm-attendance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName: fullName })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.success) {
+            throw new Error(data.message || 'No se pudo registrar tu confirmación.');
+          }
+
+          formContainer.style.display = 'none';
+          successMsg.textContent =
+            'Gracias, ' + data.fullName + '. Tu asistencia quedó registrada. ¡Te esperamos con tus prendas en rojo y dorado!';
+          claimCode.textContent = 'Registro #' + (data.claimId || 'OK');
+          successView.style.display = 'flex';
+        } catch (err) {
+          showError(err.message || 'Error de conexión. Intenta nuevamente.');
+          btn.disabled = false;
+          btn.textContent = 'Confirmar';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
