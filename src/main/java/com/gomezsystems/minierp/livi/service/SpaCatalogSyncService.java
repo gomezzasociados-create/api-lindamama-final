@@ -49,6 +49,8 @@ public class SpaCatalogSyncService {
     );
 
     private final String catalogUrl;
+    private final String defaultPublicBaseUrl;
+    private volatile String publicBaseUrl;
     private final Path cacheFile;
     private final ObjectMapper mapper;
     private final HttpClient httpClient;
@@ -60,15 +62,40 @@ public class SpaCatalogSyncService {
     public SpaCatalogSyncService(
             ObjectMapper mapper,
             @Value("${robot.spa-catalog-url:https://app.xn--lindamamspa-r7a.com/catalogo}") String catalogUrl,
+            @Value("${robot.public-base-url:https://app.xn--lindamamspa-r7a.com}") String defaultPublicBaseUrl,
             @Value("${robot.media-dir:uploads/livi-media}") String mediaDir
     ) {
         this.mapper = mapper;
         this.catalogUrl = catalogUrl;
+        this.defaultPublicBaseUrl = stripTrailingSlash(defaultPublicBaseUrl);
+        this.publicBaseUrl = this.defaultPublicBaseUrl;
         this.cacheFile = Paths.get(mediaDir).toAbsolutePath().normalize().resolve("spa-catalog-cache.json");
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
+    }
+
+    public void updatePublicBaseUrl(String baseUrl) {
+        if (baseUrl != null && !baseUrl.isBlank()) {
+            this.publicBaseUrl = stripTrailingSlash(baseUrl);
+        }
+    }
+
+    public String getPublicBaseUrl() {
+        return (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : defaultPublicBaseUrl;
+    }
+
+    public String buildPaymentQrUrl(String tratamientoId, String baseUrl) {
+        String base = (baseUrl != null && !baseUrl.isBlank()) ? stripTrailingSlash(baseUrl) : getPublicBaseUrl();
+        if (tratamientoId == null || tratamientoId.isBlank()) {
+            return base + "/catalogo";
+        }
+        String numericId = tratamientoId.replaceAll("[^0-9]", "");
+        if (numericId.isEmpty()) {
+            return base + "/catalogo";
+        }
+        return base + "/api/pagos/qr/" + numericId;
     }
 
     @PostConstruct
@@ -80,10 +107,25 @@ public class SpaCatalogSyncService {
     }
 
     public List<SpaCatalogItem> getCatalog() {
-        if (tratamientoRepository != null && catalog.isEmpty()) {
+        if (tratamientoRepository != null) {
             syncFromEasyPanel();
         }
         return new ArrayList<>(catalog);
+    }
+
+    public List<PromoMediaItem> getLivePromoItems(String baseUrl) {
+        if (baseUrl != null && !baseUrl.isBlank()) {
+            updatePublicBaseUrl(baseUrl);
+        }
+        List<SpaCatalogItem> items = getCatalog();
+        List<PromoMediaItem> promos = new ArrayList<>();
+        for (SpaCatalogItem item : items) {
+            if (item.nombre() == null || item.nombre().isBlank() || item.precio() <= 0) {
+                continue;
+            }
+            promos.add(toPromoMediaItem(item, getPublicBaseUrl()));
+        }
+        return promos;
     }
 
     public int syncFromEasyPanel() {
@@ -91,22 +133,41 @@ public class SpaCatalogSyncService {
             try {
                 List<Tratamiento> dbItems = tratamientoRepository.findAll();
                 if (!dbItems.isEmpty()) {
+                    // Ordenar: promociones activas primero, luego por ID ascendente
+                    dbItems.sort((a, b) -> {
+                        boolean pa = a.isPromoActiva();
+                        boolean pb = b.isPromoActiva();
+                        if (pa != pb) return pa ? -1 : 1;
+                        Long ia = a.getId() != null ? a.getId() : Long.MAX_VALUE;
+                        Long ib = b.getId() != null ? b.getId() : Long.MAX_VALUE;
+                        return ia.compareTo(ib);
+                    });
+
                     List<SpaCatalogItem> mapped = new ArrayList<>();
                     for (Tratamiento t : dbItems) {
+                        String nombre = t.getNombre() != null ? t.getNombre().trim() : "";
+                        if (nombre.isEmpty()) continue;
+
                         boolean promoActiva = t.isPromoActiva();
                         int precioFinal = (promoActiva && t.getPrecioPromo() != null && t.getPrecioPromo() > 0)
                                 ? t.getPrecioPromo()
                                 : (t.getPrecio() != null ? t.getPrecio() : 0);
-                        String img = t.getImagen() != null ? t.getImagen().trim() : "";
+
+                        String img = t.getImagen() != null ? t.getImagen().replaceAll("[\\u200B-\\u200D\\uFEFF\\s]", "") : "";
                         if (!img.isEmpty() && !img.startsWith("http") && !img.startsWith("/")) {
                             img = "/uploads/" + img;
                         }
+                        if (img.isEmpty()) {
+                            img = "/logo-spa.png";
+                        }
+
                         String desc = t.getDescripcion() != null ? t.getDescripcion().trim() : "";
                         String idStr = t.getId() != null ? String.valueOf(t.getId()) : "";
-                        String qr = "/catalogo?tratamiento=" + idStr;
+                        String qr = buildPaymentQrUrl(idStr, getPublicBaseUrl());
+
                         mapped.add(new SpaCatalogItem(
                                 idStr,
-                                t.getNombre() != null ? t.getNombre().trim() : "Tratamiento",
+                                nombre,
                                 precioFinal,
                                 promoActiva,
                                 img,
@@ -117,7 +178,7 @@ public class SpaCatalogSyncService {
                     catalog.clear();
                     catalog.addAll(mapped);
                     saveCacheQuietly();
-                    log.info("Sincronizados {} tratamientos directo desde PostgreSQL/JPA del spa", mapped.size());
+                    log.info("Sincronizados {} tratamientos reales directo desde PostgreSQL/JPA del spa", mapped.size());
                     return catalog.size();
                 }
             } catch (Exception ex) {
@@ -193,16 +254,14 @@ public class SpaCatalogSyncService {
             String desc = cleanText(decodeHtml(descRaw.replaceAll("<[^>]+>", " ")));
 
             if (!nombre.isEmpty() && !unique.containsKey(nombre.toLowerCase(Locale.ROOT))) {
-                String qr = "https://wa.me/56953976456?text=" + URLEncoder.encode(
-                        "Hola Linda Mamá Spa! Vengo desde LIVI y quiero consultar o reservar: " + nombre,
-                        StandardCharsets.UTF_8
-                );
+                String itemId = id.isEmpty() ? "spa-" + i : id;
+                String qr = buildPaymentQrUrl(itemId, getPublicBaseUrl());
                 unique.put(nombre.toLowerCase(Locale.ROOT), new SpaCatalogItem(
-                        id.isEmpty() ? "spa-" + i : id,
+                        itemId,
                         nombre,
                         precio,
                         promo,
-                        img,
+                        img.isEmpty() ? "/logo-spa.png" : img,
                         desc,
                         qr
                 ));
@@ -280,22 +339,52 @@ public class SpaCatalogSyncService {
     }
 
     public PromoMediaItem toPromoMediaItem(SpaCatalogItem item) {
-        String title = item.precio() > 0
-                ? String.format("%s — $%,d", item.nombre(), item.precio()).replace(',', '.')
-                : item.nombre();
-        String fullInfo = summarizeForCard(item.descripcion());
+        return toPromoMediaItem(item, getPublicBaseUrl());
+    }
+
+    public PromoMediaItem toPromoMediaItem(SpaCatalogItem item, String baseUrl) {
+        String title;
+        if (item.precio() > 0) {
+            String formattedPrice = String.format("$%,d", item.precio()).replace(',', '.');
+            title = item.enPromocion()
+                    ? item.nombre() + " — " + formattedPrice + " PROMO"
+                    : item.nombre() + " — " + formattedPrice;
+        } else {
+            title = item.nombre();
+        }
+        String speech = buildTvSpotSpeech(item);
+        String mediaUrl = (item.imagen() != null && !item.imagen().isBlank()) ? item.imagen() : "/logo-spa.png";
+        String qr = buildPaymentQrUrl(item.id(), baseUrl);
         return new PromoMediaItem(
-                "easypanel-" + item.id(),
+                "spa-catalog-" + item.id(),
                 title,
                 "LINDA_MAMA_SPA",
                 "IMAGE",
-                item.imagen(),
-                fullInfo,
-                Emotion.LOVE_IT,
-                22,
+                mediaUrl,
+                speech,
+                item.enPromocion() ? Emotion.SURPRISED : Emotion.LOVE_IT,
+                16,
                 true,
-                item.qrUrl()
+                qr
         );
+    }
+
+    public String buildTvSpotSpeech(SpaCatalogItem item) {
+        String priceStr = item.precio() > 0
+                ? " por solo " + String.format("%,d", item.precio()).replace(',', '.') + " pesos"
+                : "";
+        String promoTag = item.enPromocion() ? " en promoción especial" : "";
+        String benefit = summarizeForCard(item.descripcion());
+        if (benefit.length() > 140) {
+            benefit = benefit.substring(0, 137) + "...";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("Descubre ").append(item.nombre()).append(promoTag).append(priceStr).append(" en Linda Mamá Spa. ");
+        if (!benefit.isEmpty()) {
+            sb.append(benefit).append(" ");
+        }
+        sb.append("Escanea el código QR en pantalla para pagar directo con Mercado Pago y asegurar tu cupo hoy.");
+        return sb.toString();
     }
 
     public String buildLiveCatalogPromptSection() {
@@ -327,8 +416,17 @@ public class SpaCatalogSyncService {
             benefit = benefit.substring(0, 127) + "...";
         }
         return "Aquí tienes en pantalla nuestro " + item.nombre() + promoTag + priceStr + ". "
-                + (benefit.isEmpty() ? "Incluye atención personalizada y batidetox de Raíces. " : benefit + " ")
-                + "Escanea el código QR a mi lado para reservar tu hora ahora mismo.";
+                + (benefit.isEmpty() ? "Incluye atención personalizada en Linda Mamá Spa. " : benefit + " ")
+                + "Escanea el código QR a mi lado para pagar directo con Mercado Pago ahora mismo.";
+    }
+
+    private static String stripTrailingSlash(String url) {
+        if (url == null) return "";
+        String trimmed = url.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
     }
 
     private static String summarizeForCard(String desc) {

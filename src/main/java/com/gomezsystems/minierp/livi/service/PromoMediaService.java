@@ -20,7 +20,9 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -29,10 +31,20 @@ public class PromoMediaService {
 
     private static final Logger log = LoggerFactory.getLogger(PromoMediaService.class);
 
+    private static final Set<String> LEGACY_STATIC_IDS = Set.of(
+            "raices-green-detox",
+            "spa-masaje-mixto",
+            "raices-pitahaya",
+            "spa-post-quirurgico",
+            "raices-pulpas-pack",
+            "spa-gluteos"
+    );
+
     private final Path storageDir;
     private final Path playlistFile;
     private final ObjectMapper mapper;
     private final CopyOnWriteArrayList<PromoMediaItem> playlist = new CopyOnWriteArrayList<>();
+    private final Set<String> disabledCatalogIds = ConcurrentHashMap.newKeySet();
     private final AtomicBoolean autoPromoMode = new AtomicBoolean(false);
 
     public PromoMediaService(
@@ -54,94 +66,56 @@ public class PromoMediaService {
                         new TypeReference<List<PromoMediaItem>>() {}
                 );
                 if (loaded != null && !loaded.isEmpty()) {
-                    playlist.addAll(loaded);
+                    List<PromoMediaItem> onlyCustom = new ArrayList<>();
+                    boolean hadLegacy = false;
+                    for (PromoMediaItem item : loaded) {
+                        if (item.id() != null && LEGACY_STATIC_IDS.contains(item.id())) {
+                            hadLegacy = true;
+                        } else {
+                            onlyCustom.add(item);
+                        }
+                    }
+                    playlist.addAll(onlyCustom);
+                    if (hadLegacy) {
+                        savePlaylistQuietly();
+                        log.info("Limpiados anuncios estáticos antiguos de playlist.json; la Publicidad TV ahora usa el catálogo real de Linda Mamá Spa.");
+                    }
                     return;
                 }
             }
         } catch (Exception ex) {
-            log.warn("No se pudo leer playlist.json previo ({}), cargando catalogo inicial.", ex.getMessage());
+            log.warn("No se pudo leer playlist.json previo ({}), iniciando lista custom vacía.", ex.getMessage());
         }
-
-        // Catalogo inicial con imagenes reales de los repositorios RAICES y LINDA MAMA SPA
-        playlist.addAll(List.of(
-                new PromoMediaItem(
-                        "raices-green-detox",
-                        "Green Detox 500 ml — $5.000",
-                        "RAICES",
-                        "IMAGE",
-                        "https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/vfleIZ0C3qCqps6UZvJi/pub/XhijMbEh1XqgPLr7zRhs.jpg",
-                        "En Raíces preparamos Green Detox prensado en frío con espinaca, piña, apio y stevia natural por cinco mil pesos. ¡Cero azúcar y energía limpia al instante!",
-                        Emotion.HAPPY,
-                        14,
-                        true,
-                        buildDefaultWhatsAppQr("RAICES", "Green Detox 500 ml ($5.000)")
-                ),
-                new PromoMediaItem(
-                        "spa-masaje-mixto",
-                        "Ritual Terapéutico Mixto 60 min — $27.990",
-                        "LINDA_MAMA_SPA",
-                        "IMAGE",
-                        "https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/QuDOKnDBzmKQNpQbJS5y/pub/EZBeVVb12aa3SN1M35vS.jpeg",
-                        "¿Necesitas desconectarte? En Linda Mamá Spa el Ritual Mixto de cuerpo completo con piedras calientes y batidetox de Raíces vale veintisiete mil novecientos noventa pesos.",
-                        Emotion.LOVE_IT,
-                        15,
-                        true,
-                        buildDefaultWhatsAppQr("LINDA_MAMA_SPA", "Ritual Terapéutico Mixto 60 min ($27.990)")
-                ),
-                new PromoMediaItem(
-                        "raices-pitahaya",
-                        "Pitahaya Dragón Imperial — $5.990",
-                        "RAICES",
-                        "IMAGE",
-                        "https://images.unsplash.com/photo-1527325678964-54921661f888?auto=format&fit=crop&w=800&q=80",
-                        "Prueba nuestro exótico Pitahaya Dragón Imperial con açai del Amazonas y camu camu por cinco mil novecientos noventa pesos. ¡Puro poder antioxidante!",
-                        Emotion.SURPRISED,
-                        14,
-                        true,
-                        buildDefaultWhatsAppQr("RAICES", "Pitahaya Dragón Imperial ($5.990)")
-                ),
-                new PromoMediaItem(
-                        "spa-post-quirurgico",
-                        "Masajes Post-Quirúrgico — Pack 10 $199.990",
-                        "LINDA_MAMA_SPA",
-                        "IMAGE",
-                        "https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/QuDOKnDBzmKQNpQbJS5y/pub/Ac9hJz6vtg1x3tvnYEJF.jpeg",
-                        "En Linda Mamá Spa, calle 21 de Mayo 840, aceleramos tu recuperación con drenaje linfático post-quirúrgico, ultrasonido y batido desinflamante de Raíces incluido.",
-                        Emotion.HAPPY,
-                        15,
-                        true,
-                        buildDefaultWhatsAppQr("LINDA_MAMA_SPA", "Masaje Post-Quirúrgico / Pack 10 ($199.990)")
-                ),
-                new PromoMediaItem(
-                        "raices-pulpas-pack",
-                        "Pack Pulpas Detox Semana — $25.000",
-                        "RAICES",
-                        "IMAGE",
-                        "https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/AbxpIdqJveajud3o919w/pub/4lg7wIH6tZwDfMgC6oSg.png",
-                        "Lleva tu Pack de Pulpas Raíces por veinticinco mil pesos para preparar tus batidos funcionales en casa toda la semana sin perder nutrientes.",
-                        Emotion.HAPPY,
-                        14,
-                        true,
-                        buildDefaultWhatsAppQr("RAICES", "Pack Pulpas Detox Semana ($25.000)")
-                ),
-                new PromoMediaItem(
-                        "spa-gluteos",
-                        "Levanta y Reafirma Glúteos — $11.990",
-                        "LINDA_MAMA_SPA",
-                        "IMAGE",
-                        "https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/QuDOKnDBzmKQNpQbJS5y/pub/XP8Kp8NvmiEGJPwFU9Jn.jpeg",
-                        "Conoce el Ritual Levanta y Reafirma Glúteos del Método Crys 7T desde once mil novecientos noventa pesos la sesión, ¡con asesoría y batidetox incluido!",
-                        Emotion.KISS,
-                        14,
-                        true,
-                        buildDefaultWhatsAppQr("LINDA_MAMA_SPA", "Ritual Levanta y Reafirma Glúteos ($11.990)")
-                )
-        ));
         savePlaylistQuietly();
     }
 
     public List<PromoMediaItem> getAll() {
         return new ArrayList<>(playlist);
+    }
+
+    public List<PromoMediaItem> getCombinedWithCatalog(List<PromoMediaItem> liveCatalogItems) {
+        List<PromoMediaItem> combined = new ArrayList<>();
+        if (liveCatalogItems != null) {
+            for (PromoMediaItem item : liveCatalogItems) {
+                boolean active = !disabledCatalogIds.contains(item.id());
+                combined.add(active ? item : item.withActive(false));
+            }
+        }
+        combined.addAll(playlist);
+        return combined;
+    }
+
+    public boolean isCatalogItemId(String id) {
+        return id != null && (id.startsWith("spa-catalog-") || id.startsWith("easypanel-"));
+    }
+
+    public boolean toggleCatalogActive(String id) {
+        if (disabledCatalogIds.contains(id)) {
+            disabledCatalogIds.remove(id);
+            return true;
+        }
+        disabledCatalogIds.add(id);
+        return false;
     }
 
     public Optional<PromoMediaItem> findById(String id) {

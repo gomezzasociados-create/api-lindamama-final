@@ -1,9 +1,13 @@
 package com.gomezsystems.minierp.controller;
 
+import com.gomezsystems.minierp.livi.model.PromoBroadcastMessage;
+import com.gomezsystems.minierp.livi.service.PromoMediaService;
+import com.gomezsystems.minierp.livi.service.SpaCatalogSyncService;
 import com.gomezsystems.minierp.model.Tratamiento;
 import com.gomezsystems.minierp.repository.TratamientoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,11 +17,37 @@ public class TratamientoRestController {
     @Autowired
     private TratamientoRepository tratamientoRepo;
 
+    @Autowired(required = false)
+    private SpaCatalogSyncService spaCatalogSyncService;
+
+    @Autowired(required = false)
+    private PromoMediaService promoMediaService;
+
+    @Autowired(required = false)
+    private SimpMessagingTemplate broker;
+
+    private void notificarLiviCatalogoActualizado() {
+        try {
+            if (spaCatalogSyncService != null) {
+                spaCatalogSyncService.syncFromEasyPanel();
+            }
+            if (broker != null) {
+                boolean auto = promoMediaService != null && promoMediaService.isAutoPromoMode();
+                broker.convertAndSend(
+                        "/topic/promo",
+                        new PromoBroadcastMessage("PLAYLIST_UPDATED", auto, null, System.currentTimeMillis())
+                );
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     // 1. RUTA PARA GUARDAR O EDITAR
     @PostMapping("/guardar")
     public ResponseEntity<Tratamiento> guardarTratamiento(@RequestBody Tratamiento tratamiento) {
         // El .save() hace la magia: si no tiene ID lo crea, si tiene ID lo actualiza
         Tratamiento guardado = tratamientoRepo.save(tratamiento);
+        notificarLiviCatalogoActualizado();
         return ResponseEntity.ok(guardado);
     }
 
@@ -25,6 +55,7 @@ public class TratamientoRestController {
     @DeleteMapping("/borrar/{id}")
     public ResponseEntity<String> borrarTratamiento(@PathVariable Long id) {
         tratamientoRepo.deleteById(id);
+        notificarLiviCatalogoActualizado();
         return ResponseEntity.ok("Servicio eliminado correctamente");
     }
 
@@ -32,6 +63,7 @@ public class TratamientoRestController {
     @DeleteMapping("/borrar-todos")
     public ResponseEntity<String> borrarTodosLosTratamientos() {
         tratamientoRepo.deleteAll();
+        notificarLiviCatalogoActualizado();
         return ResponseEntity.ok("Se ha borrado todo el catálogo de servicios.");
     }
 
@@ -89,6 +121,7 @@ public class TratamientoRestController {
                 tratamientoRepo.save(t);
                 count++;
             }
+            notificarLiviCatalogoActualizado();
             return ResponseEntity.ok("Se han importado " + count + " servicios exitosamente.");
         } catch (Exception e) {
             e.printStackTrace();

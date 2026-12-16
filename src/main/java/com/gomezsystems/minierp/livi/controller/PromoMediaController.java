@@ -6,6 +6,7 @@ import com.gomezsystems.minierp.livi.model.PromoMediaItem;
 import com.gomezsystems.minierp.livi.model.RobotCommandMessage;
 import com.gomezsystems.minierp.livi.service.PromoMediaService;
 import com.gomezsystems.minierp.livi.service.SpaCatalogSyncService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -47,21 +48,28 @@ public class PromoMediaController {
     }
 
     @PostMapping("/sync-spa")
-    public Map<String, Object> syncSpaFromEasyPanel() {
+    public Map<String, Object> syncSpaFromEasyPanel(HttpServletRequest request) {
+        updatePublicBaseUrlFromRequest(request);
         int count = spaCatalog.syncFromEasyPanel();
+        broadcastPromo("PLAYLIST_UPDATED", null);
         return Map.of("syncedCount", count, "items", spaCatalog.getCatalog());
     }
 
     @GetMapping("/spa-catalog")
-    public Map<String, Object> getSpaCatalog() {
-        return Map.of("count", spaCatalog.getCatalog().size(), "items", spaCatalog.getCatalog());
+    public Map<String, Object> getSpaCatalog(HttpServletRequest request) {
+        updatePublicBaseUrlFromRequest(request);
+        List<?> items = spaCatalog.getCatalog();
+        return Map.of("count", items.size(), "items", items);
     }
 
     @GetMapping("/list")
-    public Map<String, Object> getPlaylistAndState() {
+    public Map<String, Object> getPlaylistAndState(HttpServletRequest request) {
+        String baseUrl = updatePublicBaseUrlFromRequest(request);
+        List<PromoMediaItem> liveCatalogPromos = spaCatalog.getLivePromoItems(baseUrl);
+        List<PromoMediaItem> combined = mediaService.getCombinedWithCatalog(liveCatalogPromos);
         return Map.of(
                 "autoMode", mediaService.isAutoPromoMode(),
-                "items", mediaService.getAll()
+                "items", combined
         );
     }
 
@@ -82,7 +90,20 @@ public class PromoMediaController {
     }
 
     @PostMapping("/toggle/{id}")
-    public ResponseEntity<PromoMediaItem> toggleItem(@PathVariable String id) {
+    public ResponseEntity<PromoMediaItem> toggleItem(@PathVariable String id, HttpServletRequest request) {
+        String baseUrl = updatePublicBaseUrlFromRequest(request);
+        if (mediaService.isCatalogItemId(id)) {
+            boolean nowActive = mediaService.toggleCatalogActive(id);
+            return spaCatalog.getLivePromoItems(baseUrl).stream()
+                    .filter(it -> id.equals(it.id()))
+                    .findFirst()
+                    .map(it -> {
+                        PromoMediaItem updated = it.withActive(nowActive);
+                        broadcastPromo("PLAYLIST_UPDATED", updated);
+                        return ResponseEntity.ok(updated);
+                    })
+                    .orElse(ResponseEntity.notFound().build());
+        }
         return mediaService.toggleActive(id)
                 .map(updated -> {
                     broadcastPromo("PLAYLIST_UPDATED", updated);
@@ -93,6 +114,11 @@ public class PromoMediaController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteItem(@PathVariable String id) {
+        if (mediaService.isCatalogItemId(id)) {
+            mediaService.toggleCatalogActive(id);
+            broadcastPromo("PLAYLIST_UPDATED", null);
+            return ResponseEntity.noContent().build();
+        }
         boolean removed = mediaService.deleteById(id);
         if (!removed) return ResponseEntity.notFound().build();
         broadcastPromo("PLAYLIST_UPDATED", null);
@@ -100,15 +126,37 @@ public class PromoMediaController {
     }
 
     @PostMapping("/auto-mode")
-    public Map<String, Object> setAutoMode(@RequestBody Map<String, Boolean> body) {
+    public Map<String, Object> setAutoMode(@RequestBody Map<String, Boolean> body, HttpServletRequest request) {
+        updatePublicBaseUrlFromRequest(request);
         boolean enabled = Boolean.TRUE.equals(body.get("enabled"));
         mediaService.setAutoPromoMode(enabled);
+        if (enabled) {
+            spaCatalog.syncFromEasyPanel();
+            broadcastPromo("PLAYLIST_UPDATED", null);
+        }
         broadcastPromo("AUTO_STATE", null);
         return Map.of("autoMode", enabled);
     }
 
     @PostMapping("/play/{id}")
-    public ResponseEntity<PromoMediaItem> playNow(@PathVariable String id) {
+    public ResponseEntity<PromoMediaItem> playNow(@PathVariable String id, HttpServletRequest request) {
+        String baseUrl = updatePublicBaseUrlFromRequest(request);
+        if (mediaService.isCatalogItemId(id)) {
+            return spaCatalog.getLivePromoItems(baseUrl).stream()
+                    .filter(it -> id.equals(it.id()))
+                    .findFirst()
+                    .map(item -> {
+                        broadcastPromo("SHOW_ITEM", item);
+                        if (item.speechText() != null && !item.speechText().isBlank()) {
+                            broker.convertAndSend(
+                                    "/topic/robot-state",
+                                    RobotCommandMessage.speak(item.emotion(), item.speechText(), "PROMO_SPOT")
+                            );
+                        }
+                        return ResponseEntity.ok(item);
+                    })
+                    .orElse(ResponseEntity.notFound().build());
+        }
         return mediaService.findById(id)
                 .map(item -> {
                     broadcastPromo("SHOW_ITEM", item);
@@ -131,13 +179,15 @@ public class PromoMediaController {
     @PostMapping("/spa-show/{id}")
     public ResponseEntity<PromoMediaItem> showSpaTreatment(
             @PathVariable String id,
-            @RequestParam(value = "speak", defaultValue = "true") boolean speak
+            @RequestParam(value = "speak", defaultValue = "true") boolean speak,
+            HttpServletRequest request
     ) {
+        String baseUrl = updatePublicBaseUrlFromRequest(request);
         return spaCatalog.getCatalog().stream()
                 .filter(it -> id.equals(it.id()))
                 .findFirst()
                 .map(it -> {
-                    PromoMediaItem promo = spaCatalog.toPromoMediaItem(it);
+                    PromoMediaItem promo = spaCatalog.toPromoMediaItem(it, baseUrl);
                     broadcastPromo("SHOW_ITEM", promo);
                     if (speak) {
                         broker.convertAndSend(
@@ -148,6 +198,25 @@ public class PromoMediaController {
                     return ResponseEntity.ok(promo);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    private String updatePublicBaseUrlFromRequest(HttpServletRequest request) {
+        if (request != null) {
+            String fwdHost = request.getHeader("X-Forwarded-Host");
+            String host = (fwdHost != null && !fwdHost.isBlank()) ? fwdHost.split(",")[0].trim() : request.getHeader("Host");
+            if (host != null && !host.isBlank()
+                    && !host.startsWith("localhost")
+                    && !host.startsWith("127.0.0.1")
+                    && !host.startsWith("192.168.")
+                    && !host.startsWith("10.")) {
+                String fwdProto = request.getHeader("X-Forwarded-Proto");
+                String proto = (fwdProto != null && !fwdProto.isBlank()) ? fwdProto.split(",")[0].trim() : request.getScheme();
+                String resolved = proto + "://" + host;
+                spaCatalog.updatePublicBaseUrl(resolved);
+                return resolved;
+            }
+        }
+        return spaCatalog.getPublicBaseUrl();
     }
 
     @GetMapping("/files/{filename}")

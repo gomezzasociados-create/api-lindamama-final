@@ -12,13 +12,17 @@ import com.mercadopago.client.preference.PreferencePayerRequest;
 import com.mercadopago.client.preference.PreferenceRequest;
 import com.mercadopago.resources.preference.Preference;
 import com.gomezsystems.minierp.model.Socia;
+import com.gomezsystems.minierp.model.Tratamiento;
 import com.gomezsystems.minierp.model.Venta;
 import com.gomezsystems.minierp.repository.SociaRepository;
+import com.gomezsystems.minierp.repository.TratamientoRepository;
 import com.gomezsystems.minierp.repository.VentaRepository;
 import com.gomezsystems.minierp.service.ClienteService;
 import com.gomezsystems.minierp.service.WhatsappService;
 import com.mercadopago.exceptions.MPApiException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -31,6 +35,14 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/pagos")
 public class PagoRestController {
+
+    private static final String DEFAULT_MP_ACCESS_TOKEN = "APP_USR-5751871946510432-080417-64053e5e178846a2dff9e962057f1032-735099817";
+
+    @Value("${mercadopago.access-token:" + DEFAULT_MP_ACCESS_TOKEN + "}")
+    private String mpAccessToken;
+
+    @Value("${robot.public-base-url:https://app.xn--lindamamspa-r7a.com}")
+    private String publicBaseUrl;
 
     @Autowired
     private CitaRepository citaRepository;
@@ -48,6 +60,9 @@ public class PagoRestController {
     private SociaRepository sociaRepository;
 
     @Autowired
+    private TratamientoRepository tratamientoRepository;
+
+    @Autowired
     private WhatsappService whatsappService;
 
     @PostMapping("/crear-preferencia")
@@ -55,7 +70,7 @@ public class PagoRestController {
     public String crearPreferencia(@RequestBody Map<String, Object> datos) {
         try {
             // 1. CONFIGURACIÓN TOKEN (Tu token actual)
-            MercadoPagoConfig.setAccessToken("APP_USR-5751871946510432-080417-64053e5e178846a2dff9e962057f1032-735099817");
+            MercadoPagoConfig.setAccessToken(mpAccessToken);
 
             // 2. EXTRACCIÓN DE DATOS CON DEFENSA
             String tituloCompleto = (String) datos.getOrDefault("titulo", "Servicio Spa");
@@ -212,6 +227,111 @@ public class PagoRestController {
         }
     }
 
+    /**
+     * Pago directo por QR desde LIVI (Publicidad TV / Catálogo).
+     * Al escanear el QR, consulta el precio actual real del tratamiento en BD,
+     * crea la preferencia en Mercado Pago con la cuenta de Linda Mamá Spa y
+     * redirige inmediatamente al checkout de Mercado Pago.
+     */
+    @GetMapping("/qr/{tratamientoId}")
+    public RedirectView pagarDirectoPorQr(@PathVariable("tratamientoId") String tratamientoIdRaw, HttpServletRequest request) {
+        try {
+            Long tratamientoId = Long.parseLong(tratamientoIdRaw.replaceAll("[^0-9]", ""));
+            Optional<Tratamiento> opt = tratamientoRepository.findById(tratamientoId);
+            if (opt.isEmpty()) {
+                return new RedirectView("/catalogo");
+            }
+
+            Tratamiento t = opt.get();
+            boolean promoActiva = t.isPromoActiva();
+            int precioFinal = (promoActiva && t.getPrecioPromo() != null && t.getPrecioPromo() > 0)
+                    ? t.getPrecioPromo()
+                    : (t.getPrecio() != null ? t.getPrecio() : 0);
+
+            if (precioFinal <= 0) {
+                return new RedirectView("/catalogo?tratamiento=" + t.getId());
+            }
+
+            MercadoPagoConfig.setAccessToken(mpAccessToken);
+
+            String titulo = t.getNombre() != null && !t.getNombre().isBlank()
+                    ? t.getNombre().trim()
+                    : "Tratamiento Linda Mamá Spa";
+            if (titulo.length() > 240) {
+                titulo = titulo.substring(0, 240);
+            }
+
+            String baseUrl = resolveBaseUrl(request);
+
+            PreferenceItemRequest.PreferenceItemRequestBuilder itemBuilder = PreferenceItemRequest.builder()
+                    .id(String.valueOf(t.getId()))
+                    .title(titulo)
+                    .quantity(1)
+                    .unitPrice(BigDecimal.valueOf(precioFinal))
+                    .currencyId("CLP");
+
+            if (t.getDescripcion() != null && !t.getDescripcion().isBlank()) {
+                String cleanDesc = t.getDescripcion().replaceAll("\\s+", " ").trim();
+                if (cleanDesc.length() > 240) {
+                    cleanDesc = cleanDesc.substring(0, 237) + "...";
+                }
+                itemBuilder.description(cleanDesc);
+            }
+
+            if (t.getImagen() != null && !t.getImagen().isBlank()) {
+                String img = t.getImagen().replaceAll("[\\u200B-\\u200D\\uFEFF\\s]", "");
+                if (img.startsWith("http://") || img.startsWith("https://")) {
+                    itemBuilder.pictureUrl(img);
+                } else if (img.startsWith("/")) {
+                    itemBuilder.pictureUrl(baseUrl + img);
+                } else {
+                    itemBuilder.pictureUrl(baseUrl + "/uploads/" + img);
+                }
+            }
+
+            String externalRef = "LIVI_QR_TRAT_" + t.getId() + "_" + System.currentTimeMillis();
+
+            PreferenceRequest preferenceRequest = PreferenceRequest.builder()
+                    .items(Collections.singletonList(itemBuilder.build()))
+                    .backUrls(PreferenceBackUrlsRequest.builder()
+                            .success(baseUrl + "/api/pagos/exito")
+                            .failure(baseUrl + "/catalogo?pago=error")
+                            .pending(baseUrl + "/catalogo?pago=pendiente")
+                            .build())
+                    .autoReturn("approved")
+                    .notificationUrl("https://bot.gomezz.space/webhook/pago-confirmado")
+                    .externalReference(externalRef)
+                    .build();
+
+            PreferenceClient client = new PreferenceClient();
+            Preference preference = client.create(preferenceRequest);
+
+            if (preference != null && preference.getInitPoint() != null && !preference.getInitPoint().isBlank()) {
+                return new RedirectView(preference.getInitPoint());
+            }
+            return new RedirectView("/catalogo?tratamiento=" + t.getId());
+        } catch (MPApiException mpEx) {
+            System.err.println("Error MercadoPago API en QR directo: " + mpEx.getStatusCode() + " - " + mpEx.getMessage());
+            return new RedirectView("/catalogo");
+        } catch (Exception e) {
+            System.err.println("Error generando pago QR MercadoPago: " + e.getMessage());
+            return new RedirectView("/catalogo");
+        }
+    }
+
+    private String resolveBaseUrl(HttpServletRequest request) {
+        if (request != null) {
+            String fwdHost = request.getHeader("X-Forwarded-Host");
+            String host = (fwdHost != null && !fwdHost.isBlank()) ? fwdHost.split(",")[0].trim() : request.getHeader("Host");
+            if (host != null && !host.isBlank() && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")) {
+                String fwdProto = request.getHeader("X-Forwarded-Proto");
+                String proto = (fwdProto != null && !fwdProto.isBlank()) ? fwdProto.split(",")[0].trim() : request.getScheme();
+                return proto + "://" + host;
+            }
+        }
+        return publicBaseUrl.endsWith("/") ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+    }
+
     @GetMapping("/exito")
     @Transactional
     public RedirectView pagoExitoso(
@@ -222,7 +342,27 @@ public class PagoRestController {
         String orderIdParam = "";
         if ("approved".equals(collectionStatus) && externalReference != null) {
             try {
-                if (externalReference.contains("_VENTA_")) {
+                if (externalReference.startsWith("LIVI_QR_TRAT_")) {
+                    String[] parts = externalReference.split("_");
+                    if (parts.length >= 4) {
+                        Long tratId = Long.parseLong(parts[3]);
+                        tratamientoRepository.findById(tratId).ifPresent(t -> {
+                            boolean promoActiva = t.isPromoActiva();
+                            int precioFinal = (promoActiva && t.getPrecioPromo() != null && t.getPrecioPromo() > 0)
+                                    ? t.getPrecioPromo()
+                                    : (t.getPrecio() != null ? t.getPrecio() : 0);
+                            Venta ventaQr = new Venta();
+                            ventaQr.setDetalle(t.getNombre() + " (QR LIVI)");
+                            ventaQr.setMontoTotal((double) precioFinal);
+                            ventaQr.setTotalPagado((double) precioFinal);
+                            ventaQr.setMontoSpa((double) precioFinal);
+                            ventaQr.setFechaHora(LocalDateTime.now());
+                            ventaQr.setTipoPago("MERCADOPAGO");
+                            ventaQr.setEstado("PAGADO");
+                            ventaRepository.save(ventaQr);
+                        });
+                    }
+                } else if (externalReference.contains("_VENTA_")) {
                     String[] parts = externalReference.split("_VENTA_");
                     if (parts[0].startsWith("CITA_")) {
                         Long idCita = Long.parseLong(parts[0].replace("CITA_", ""));
