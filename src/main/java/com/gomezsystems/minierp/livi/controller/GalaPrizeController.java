@@ -5,6 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gomezsystems.minierp.livi.model.GalaPrizeClaimRequest;
 import com.gomezsystems.minierp.livi.model.GalaPrizeClaimResponse;
 import com.gomezsystems.minierp.livi.service.EvolutionApiService;
+import com.gomezsystems.minierp.model.GalaLead;
+import com.gomezsystems.minierp.repository.GalaLeadRepository;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -33,13 +37,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @RequestMapping("/api/gala")
 public class GalaPrizeController {
 
-    private static final Path LEADS_FILE = Path.of("gala-leads.json");
+    private static final Path LEADS_FILE = Path.of("uploads", "gala-leads.json");
+    private static final Path LEGACY_LEADS_FILE = Path.of("gala-leads.json");
 
     private final EvolutionApiService evolutionApi;
     private final SimpMessagingTemplate broker;
     private final ObjectMapper objectMapper;
     private final List<GalaPrizeClaimResponse> claims = new CopyOnWriteArrayList<>();
     private final Map<String, byte[]> photos = new ConcurrentHashMap<>();
+
+    @Autowired(required = false)
+    private GalaLeadRepository galaLeadRepository;
 
     public GalaPrizeController(
             EvolutionApiService evolutionApi,
@@ -49,30 +57,101 @@ public class GalaPrizeController {
         this.evolutionApi = evolutionApi;
         this.broker = broker;
         this.objectMapper = objectMapper;
-        loadClaimsFromDisk();
     }
 
-    private void loadClaimsFromDisk() {
+    @PostConstruct
+    public void initLeadsPersistence() {
+        loadClaimsFromDiskFile(LEGACY_LEADS_FILE);
+        loadClaimsFromDiskFile(LEADS_FILE);
+        if (galaLeadRepository != null) {
+            try {
+                // Migrar leads previos de disco a PostgreSQL sin duplicar
+                for (GalaPrizeClaimResponse c : claims) {
+                    if (c.claimId() != null && !c.claimId().isBlank() && !galaLeadRepository.existsByClaimId(c.claimId())) {
+                        galaLeadRepository.save(new GalaLead(
+                                c.claimId(),
+                                c.fullName() != null ? c.fullName() : "",
+                                c.whatsapp() != null ? c.whatsapp() : "",
+                                c.giftOption() != null ? c.giftOption() : "",
+                                c.whatsappSent(),
+                                c.createdAt()
+                        ));
+                    }
+                }
+                refreshMemoryFromDb();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void loadClaimsFromDiskFile(Path file) {
         try {
-            if (Files.exists(LEADS_FILE)) {
+            if (Files.exists(file)) {
                 List<GalaPrizeClaimResponse> loaded = objectMapper.readValue(
-                        LEADS_FILE.toFile(),
+                        file.toFile(),
                         new TypeReference<List<GalaPrizeClaimResponse>>() {}
                 );
                 if (loaded != null) {
-                    claims.addAll(loaded);
+                    for (GalaPrizeClaimResponse item : loaded) {
+                        if (claims.stream().noneMatch(e -> e.claimId() != null && e.claimId().equals(item.claimId()))) {
+                            claims.add(item);
+                        }
+                    }
                 }
             }
         } catch (Exception ignored) {
-            // Si el archivo no existe o está corrupto, inicia con lista vacía
         }
+    }
+
+    private void refreshMemoryFromDb() {
+        if (galaLeadRepository == null) return;
+        List<GalaLead> rows = galaLeadRepository.findAllByOrderByCreatedAtDesc();
+        claims.clear();
+        for (GalaLead row : rows) {
+            claims.add(toDto(row));
+        }
+    }
+
+    private static GalaPrizeClaimResponse toDto(GalaLead row) {
+        return new GalaPrizeClaimResponse(
+                true,
+                "",
+                row.isWhatsappSent(),
+                row.getClaimId(),
+                row.getFullName(),
+                row.getWhatsapp() != null ? row.getWhatsapp() : "",
+                row.getGiftOption(),
+                row.getCreatedAt()
+        );
+    }
+
+    private void persistLead(GalaPrizeClaimResponse result) {
+        if (galaLeadRepository != null) {
+            try {
+                if (!galaLeadRepository.existsByClaimId(result.claimId())) {
+                    galaLeadRepository.save(new GalaLead(
+                            result.claimId(),
+                            result.fullName(),
+                            result.whatsapp(),
+                            result.giftOption(),
+                            result.whatsappSent(),
+                            result.createdAt()
+                    ));
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        claims.add(0, result);
+        saveClaimsToDisk();
     }
 
     private synchronized void saveClaimsToDisk() {
         try {
+            if (LEADS_FILE.getParent() != null) {
+                Files.createDirectories(LEADS_FILE.getParent());
+            }
             objectMapper.writerWithDefaultPrettyPrinter().writeValue(LEADS_FILE.toFile(), claims);
         } catch (Exception ignored) {
-            // Ignorar error de escritura para no interrumpir la respuesta
         }
     }
 
@@ -113,8 +192,7 @@ public class GalaPrizeController {
                 gift,
                 System.currentTimeMillis()
         );
-        claims.add(0, result);
-        saveClaimsToDisk();
+        persistLead(result);
         broker.convertAndSend("/topic/gala-leads", result);
         return ResponseEntity.ok(result);
     }
@@ -148,14 +226,19 @@ public class GalaPrizeController {
                 "Confirmación Asistencia (Rojo y Dorado)",
                 System.currentTimeMillis()
         );
-        claims.add(0, result);
-        saveClaimsToDisk();
+        persistLead(result);
         broker.convertAndSend("/topic/gala-leads", result);
         return ResponseEntity.ok(result);
     }
 
     @GetMapping("/leads")
     public List<GalaPrizeClaimResponse> listClaims() {
+        if (galaLeadRepository != null) {
+            try {
+                refreshMemoryFromDb();
+            } catch (Exception ignored) {
+            }
+        }
         return claims;
     }
 
