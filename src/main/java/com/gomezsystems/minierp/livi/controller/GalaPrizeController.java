@@ -95,7 +95,7 @@ public class GalaPrizeController {
         }
 
         String gift = (req.giftOption() == null || req.giftOption().isBlank())
-                ? "Masaje Relajante"
+                ? "50% de Descuento en cualquier tratamiento"
                 : req.giftOption().trim();
 
         boolean sent = evolutionApi.sendPrizeConfirmation(req.fullName().trim(), req.whatsapp().trim(), gift);

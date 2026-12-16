@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LIVI TV Turbo // Linda Mamá Spa</title>
+  <style>
+    :root {
+      --bg-1: #070b14;
+      --bg-2: #11182b;
+      --card: #0e1627;
+      --border: #233252;
+      --pink: #ff4fa3;
+      --pink-soft: #ff9fd0;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, #190d24 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    /* Layout TV 16:9 ultra-ligero (sin backdrop-blur ni WebGL) */
+    .tv-shell {
+      display: grid;
+      grid-template-rows: 64px 1fr 10px;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: #0a1020;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--pink);
+    }
+    .brand-title {
+      font-size: 20px; font-weight: 800; letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 12px; color: var(--pink-soft); letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: #141f36; color: #e2e8f0;
+    }
+    .pill:hover { background: #1d2c4a; }
+    .pill.primary { background: var(--pink); border-color: var(--pink); color: #fff; }
+    .pill.active { background: #064e3b; border-color: var(--green); color: #6ee7b7; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+      display: inline-block;
+    }
+    .dot.off { background: #ef4444; }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 310px 1fr 330px;
+      gap: 22px;
+      padding: 22px 28px;
+      min-height: 0;
+    }
+
+    /* COLUMNA 1: LIVI 2D ULTRA-FLUIDO */
+    .livi-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 26px;
+      padding: 20px 18px;
+    }
+    .livi-badge {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--cyan); background: #0b2538; border: 1px solid #164e63;
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .livi-avatar {
+      display: flex; flex-direction: column; align-items: center;
+      animation: floatY 3.6s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .livi-head {
+      width: 210px; height: 158px; border-radius: 44px;
+      background: linear-gradient(180deg, #ffd6ea 0%, #f9a8d4 100%);
+      border: 4px solid #fff1f7;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      box-shadow: 0 10px 28px rgba(255, 79, 163, 0.25);
+    }
+    .livi-ear {
+      position: absolute; top: 52px; width: 16px; height: 46px;
+      background: #f472b6; border-radius: 10px;
+    }
+    .livi-ear.left { left: -12px; }
+    .livi-ear.right { right: -12px; }
+    .livi-face {
+      width: 176px; height: 122px; border-radius: 28px;
+      background: #050811; border: 2px solid #1e293b;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; position: relative; overflow: hidden;
+    }
+    .eyes {
+      display: flex; gap: 36px; align-items: center; justify-content: center;
+    }
+    .eye {
+      width: 30px; height: 36px; border-radius: 16px;
+      background: var(--cyan);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.75);
+      transition: transform 0.15s ease, height 0.15s ease, background 0.2s ease;
+    }
+    .eye.blink { transform: scaleY(0.12); }
+    .livi-face.love .eye {
+      background: var(--pink);
+      box-shadow: 0 0 18px rgba(255, 79, 163, 0.85);
+      border-radius: 50%;
+      height: 30px;
+    }
+    .livi-face.promo .eye {
+      background: var(--gold);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.85);
+    }
+    .mouth {
+      width: 44px; height: 12px; border-bottom: 4px solid var(--cyan);
+      border-radius: 0 0 24px 24px;
+      transition: height 0.12s ease;
+    }
+    .livi-face.speaking .mouth {
+      height: 22px; border: 3px solid var(--pink-soft);
+      border-radius: 14px; background: rgba(255, 79, 163, 0.25);
+      animation: talk 0.28s ease-in-out infinite alternate;
+    }
+    @keyframes talk {
+      from { transform: scaleY(0.65); }
+      to { transform: scaleY(1.25); }
+    }
+    .livi-body {
+      width: 148px; height: 92px; margin-top: 8px;
+      border-radius: 28px 28px 46px 46px;
+      background: linear-gradient(180deg, #ffe4f1 0%, #f9a8d4 100%);
+      border: 3px solid #fff1f7;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .livi-chest-logo {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff;
+    }
+    .speech-box {
+      width: 100%; background: #09101f; border: 1px solid #1e293b;
+      border-radius: 18px; padding: 14px 15px;
+      font-size: 14px; line-height: 1.45; color: #e2e8f0;
+      min-height: 104px; max-height: 145px; overflow: hidden;
+    }
+    .speech-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+      color: var(--pink-soft); text-transform: uppercase; margin-bottom: 6px;
+    }
+
+    /* COLUMNA 2: PRODUCTO REAL DEL CATÁLOGO */
+    .product-col {
+      display: flex; flex-direction: column;
+      background: var(--card); border: 2px solid #26395e; border-radius: 28px;
+      overflow: hidden; min-height: 0;
+    }
+    .product-media {
+      position: relative; flex: 1 1 62%; background: #050912; overflow: hidden;
+      min-height: 0;
+    }
+    .product-media img, .product-media video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .price-badge {
+      position: absolute; top: 20px; left: 20px;
+      background: var(--green); color: #03150e;
+      font-size: 32px; font-weight: 900; letter-spacing: -0.02em;
+      padding: 10px 24px; border-radius: 999px;
+      border: 3px solid #a7f3d0;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45);
+    }
+    .promo-chip {
+      position: absolute; top: 20px; right: 20px;
+      background: var(--gold); color: #1c1202;
+      font-size: 16px; font-weight: 900; letter-spacing: 0.08em;
+      padding: 9px 18px; border-radius: 999px; text-transform: uppercase;
+      border: 2px solid #fef3c7; display: none;
+    }
+    .promo-chip.show { display: inline-block; }
+    .product-info {
+      padding: 22px 26px; background: #0c1425; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .product-title {
+      font-size: 30px; font-weight: 900; line-height: 1.15; color: #fff;
+    }
+    .product-desc {
+      font-size: 16px; line-height: 1.45; color: #cbd5e1;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .counter-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+
+    /* COLUMNA 3: QR DIRECTO MERCADO PAGO */
+    .qr-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      background: linear-gradient(180deg, #131c33 0%, #190e26 100%);
+      border: 2px solid var(--pink); border-radius: 28px;
+      padding: 22px 20px; text-align: center;
+    }
+    .mp-pill {
+      display: inline-block; width: 100%;
+      background: #009ee3; color: #fff;
+      font-size: 14px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 10px 14px; border-radius: 14px;
+    }
+    .qr-frame {
+      background: #ffffff; padding: 14px; border-radius: 22px;
+      width: 248px; height: 248px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .qr-frame img {
+      width: 220px; height: 220px; display: block; image-rendering: pixelated;
+    }
+    .qr-name {
+      font-size: 18px; font-weight: 800; color: #fff; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .qr-price {
+      font-size: 30px; font-weight: 900; color: #6ee7b7;
+    }
+    .qr-cta {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      background: rgba(34, 211, 238, 0.14); border: 1px solid var(--cyan);
+      color: var(--cyan); font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* BARRA DE PROGRESO INFERIOR */
+    .progress-track {
+      width: 100%; height: 10px; background: #0a1020;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+    }
+
+    /* Responsive para pantallas más chicas */
+    @media (max-width: 1080px) {
+      .stage { grid-template-columns: 1fr 290px; }
+      .livi-col { display: none; }
+    }
+
+    /* CÁMARA LIGERA + OVERLAY PREMIO */
+    .cam-pip {
+      position: fixed; top: 74px; right: 28px; z-index: 30;
+      width: 176px; height: 124px; border-radius: 16px; overflow: hidden;
+      border: 2px solid var(--cyan); background: #040812;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+    .cam-pip.show { display: block; }
+    .cam-pip video {
+      width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+    }
+    .cam-tag {
+      position: absolute; bottom: 6px; left: 6px;
+      background: rgba(5, 8, 17, 0.85); color: #6ee7b7;
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .prize-overlay {
+      position: fixed; inset: 64px 0 10px 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.94);
+      display: none; align-items: center; justify-content: center; padding: 28px;
+    }
+    .prize-overlay.show { display: flex; }
+    .prize-card {
+      width: 100%; max-width: 980px;
+      display: grid; grid-template-columns: 1fr 330px; gap: 28px;
+      background: linear-gradient(135deg, #131b31 0%, #240f2c 100%);
+      border: 3px solid var(--pink); border-radius: 32px; padding: 32px;
+      align-items: center;
+    }
+    .prize-badge {
+      display: inline-block; background: var(--gold); color: #1c1202;
+      font-size: 14px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 8px 16px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .prize-h2 { font-size: 38px; font-weight: 900; line-height: 1.12; margin-bottom: 14px; }
+    .prize-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .prize-list li {
+      background: #0b1326; border: 1px solid #2b3f66; border-radius: 16px;
+      padding: 14px 18px; font-size: 20px; font-weight: 800; color: #fff;
+    }
+    .prize-qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+    }
+    .prize-qr-frame {
+      background: #fff; padding: 16px; border-radius: 24px; width: 272px; height: 272px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .prize-qr-frame img { width: 240px; height: 240px; display: block; image-rendering: pixelated; }
+    .prize-close {
+      margin-top: 6px; padding: 8px 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: #141f36; color: #cbd5e1;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="tv-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/livi/logo-spa-chest.jpg" alt="Linda Mamá Spa" onerror="this.src='/logo-spa.png'" />
+        <div>
+          <div class="brand-title">LINDA MAMÁ SPA • MODO TV</div>
+          <div class="brand-sub">21 de Mayo 840, Antofagasta • Catálogo en Vivo</div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="pill" id="wsBadge"><span class="dot" id="wsDot"></span><span id="wsText">En vivo</span></span>
+        <button class="pill" id="btnCam" type="button">📷 Cámara</button>
+        <button class="pill" id="btnPrize" type="button">🎁 QR Premio</button>
+        <button class="pill" id="btnNext" type="button">Siguiente ⏭</button>
+        <button class="pill primary" id="btnAudio" type="button">🔊 Activar Voz y Pantalla Completa</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- LIVI 2D -->
+      <section class="livi-col">
+        <div class="livi-badge">LIVI • ANFITRIÓN TURBO</div>
+        <div class="livi-avatar">
+          <div class="livi-head">
+            <div class="livi-ear left"></div>
+            <div class="livi-ear right"></div>
+            <div class="livi-face" id="liviFace">
+              <div class="eyes">
+                <div class="eye" id="eyeL"></div>
+                <div class="eye" id="eyeR"></div>
+              </div>
+              <div class="mouth"></div>
+            </div>
+          </div>
+          <div class="livi-body">
+            <img class="livi-chest-logo" src="/livi/logo-spa-chest.jpg" alt="Logo" onerror="this.src='/logo-spa.png'" />
+          </div>
+        </div>
+        <div class="speech-box">
+          <div class="speech-label">LIVI DICE</div>
+          <div id="speechText">Cargando catálogo actualizado de Linda Mamá Spa...</div>
+        </div>
+      </section>
+
+      <!-- PRODUCTO -->
+      <section class="product-col">
+        <div class="product-media" id="mediaBox">
+          <img id="prodImg" src="/logo-spa.png" alt="Tratamiento" />
+          <div class="price-badge" id="priceBadge">$0</div>
+          <div class="promo-chip" id="promoChip">🔥 PROMOCIÓN</div>
+        </div>
+        <div class="product-info">
+          <h1 class="product-title" id="prodTitle">Linda Mamá Spa</h1>
+          <p class="product-desc" id="prodDesc">Cargando tratamientos y precios actuales...</p>
+          <div class="counter-row">
+            <span id="slideCounter">Producto 1 / 1</span>
+            <span>Precios reales actualizados en vivo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- QR MERCADO PAGO -->
+      <aside class="qr-col">
+        <div class="mp-pill">💳 PAGA CON MERCADO PAGO</div>
+        <div class="qr-frame">
+          <img id="qrImg" src="" alt="Código QR Mercado Pago" />
+        </div>
+        <div>
+          <div class="qr-name" id="qrName">Tratamiento Linda Mamá Spa</div>
+          <div class="qr-price" id="qrPrice">$0</div>
+        </div>
+        <div class="qr-cta">📲 ESCANEA PARA PAGAR DIRECTO</div>
+      </aside>
+    </main>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- VISTA PREVIA CÁMARA ULTRA-LIGERA -->
+  <div class="cam-pip" id="camPip">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="cam-tag" id="camTag">📷 LIVI VE</div>
+  </div>
+
+  <!-- OVERLAY QR PREMIO AL DETECTAR ROSTRO -->
+  <div class="prize-overlay" id="prizeOverlay">
+    <div class="prize-card">
+      <div>
+        <div class="prize-badge">🎁 ¡TE RECONOCÍ! RECLAMA TU PREMIO</div>
+        <h2 class="prize-h2">Escanea el QR y elige tu regalo en Linda Mamá Spa</h2>
+        <ul class="prize-list">
+          <li>🏷️ 50% OFF en cualquier tratamiento</li>
+          <li>🦶 Reflexología Podal</li>
+          <li>💆‍♀️ Masaje Craneal Facial</li>
+        </ul>
+      </div>
+      <div class="prize-qr-box">
+        <div class="prize-qr-frame">
+          <img id="prizeQrImg" src="" alt="QR Premio Linda Mamá Spa" />
+        </div>
+        <div class="qr-cta">📲 ESCANEA Y ELIGE TU PREMIO</div>
+        <button type="button" class="prize-close" id="btnClosePrize">Volver al catálogo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var items = [];
+      var idx = 0;
+      var timer = null;
+      var audioEnabled = false;
+      var currentAudio = null;
+      var isManualShow = false;
+      var qrCache = {};
+
+      var elImg = document.getElementById('prodImg');
+      var elMediaBox = document.getElementById('mediaBox');
+      var elPrice = document.getElementById('priceBadge');
+      var elPromo = document.getElementById('promoChip');
+      var elTitle = document.getElementById('prodTitle');
+      var elDesc = document.getElementById('prodDesc');
+      var elCounter = document.getElementById('slideCounter');
+      var elSpeech = document.getElementById('speechText');
+      var elQrImg = document.getElementById('qrImg');
+      var elQrName = document.getElementById('qrName');
+      var elQrPrice = document.getElementById('qrPrice');
+      var elFace = document.getElementById('liviFace');
+      var elEyeL = document.getElementById('eyeL');
+      var elEyeR = document.getElementById('eyeR');
+      var elProg = document.getElementById('progressFill');
+      var elWsDot = document.getElementById('wsDot');
+      var elWsText = document.getElementById('wsText');
+      var btnAudio = document.getElementById('btnAudio');
+      var btnNext = document.getElementById('btnNext');
+      var btnCam = document.getElementById('btnCam');
+      var btnPrize = document.getElementById('btnPrize');
+      var btnClosePrize = document.getElementById('btnClosePrize');
+      var elCamPip = document.getElementById('camPip');
+      var elCamVideo = document.getElementById('camVideo');
+      var elCamTag = document.getElementById('camTag');
+      var elPrizeOverlay = document.getElementById('prizeOverlay');
+      var elPrizeQrImg = document.getElementById('prizeQrImg');
+
+      var prizeUrl = window.location.origin + '/premio';
+      var prizeTimer = null;
+      var lastPrizeGreetMs = 0;
+      var camStream = null;
+      var camLoop = null;
+      var prevFrame = null;
+      var motionHits = 0;
+
+      function showPrizeOverlay(speakGreet) {
+        elPrizeQrImg.src = getQrSrc(prizeUrl);
+        elPrizeOverlay.classList.add('show');
+        var now = Date.now();
+        if (speakGreet && now - lastPrizeGreetMs > 18000) {
+          lastPrizeGreetMs = now;
+          var greet = '¡Hola! Bienvenido a Linda Mamá Spa. Escanea el código QR en pantalla y elige tu premio: 50% de descuento en cualquier tratamiento, reflexología podal o masaje craneal facial.';
+          elSpeech.textContent = greet;
+          speak(greet);
+        }
+        if (prizeTimer) clearTimeout(prizeTimer);
+        prizeTimer = setTimeout(function () {
+          elPrizeOverlay.classList.remove('show');
+        }, 22000);
+      }
+
+      function hidePrizeOverlay() {
+        elPrizeOverlay.classList.remove('show');
+        if (prizeTimer) { clearTimeout(prizeTimer); prizeTimer = null; }
+      }
+
+      function stopCamera() {
+        if (camLoop) { clearInterval(camLoop); camLoop = null; }
+        if (camStream) {
+          camStream.getTracks().forEach(function (t) { t.stop(); });
+          camStream = null;
+        }
+        elCamPip.classList.remove('show');
+        btnCam.className = 'pill';
+        btnCam.textContent = '📷 Cámara';
+        prevFrame = null;
+        motionHits = 0;
+      }
+
+      function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' }, audio: false })
+          .then(function (stream) {
+            camStream = stream;
+            elCamVideo.srcObject = stream;
+            elCamVideo.play().catch(function () {});
+            elCamPip.classList.add('show');
+            btnCam.className = 'pill active';
+            btnCam.textContent = '📷 Cámara ON';
+
+            var faceDetector = ('FaceDetector' in window) ? new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }) : null;
+            var tinyCanvas = document.createElement('canvas');
+            tinyCanvas.width = 64;
+            tinyCanvas.height = 48;
+            var tinyCtx = tinyCanvas.getContext('2d', { willReadFrequently: true });
+
+            camLoop = setInterval(function () {
+              if (!camStream || elCamVideo.readyState < 2) return;
+              if (faceDetector) {
+                faceDetector.detect(elCamVideo).then(function (faces) {
+                  if (faces && faces.length > 0) {
+                    elCamTag.textContent = '😊 ROSTRO DETECTADO';
+                    showPrizeOverlay(true);
+                  } else {
+                    elCamTag.textContent = '📷 LIVI VE';
+                  }
+                }).catch(function () { faceDetector = null; });
+              } else if (tinyCtx) {
+                tinyCtx.drawImage(elCamVideo, 0, 0, 64, 48);
+                var data = tinyCtx.getImageData(0, 0, 64, 48).data;
+                if (prevFrame) {
+                  var diff = 0;
+                  for (var i = 0; i < data.length; i += 16) {
+                    diff += Math.abs(data[i] - prevFrame[i]);
+                  }
+                  var avg = diff / (data.length / 16);
+                  if (avg > 14) {
+                    motionHits++;
+                    if (motionHits >= 2) {
+                      elCamTag.textContent = '😊 PRESENCIA';
+                      showPrizeOverlay(true);
+                      motionHits = 0;
+                    }
+                  } else {
+                    motionHits = 0;
+                    elCamTag.textContent = '📷 LIVI VE';
+                  }
+                }
+                prevFrame = new Uint8ClampedArray(data);
+              }
+            }, 500);
+          })
+          .catch(function () {
+            btnCam.className = 'pill';
+            btnCam.textContent = '📷 Sin cámara';
+          });
+      }
+
+      btnCam.addEventListener('click', function () {
+        if (camStream) stopCamera();
+        else startCamera();
+      });
+      btnPrize.addEventListener('click', function () {
+        if (elPrizeOverlay.classList.contains('show')) hidePrizeOverlay();
+        else showPrizeOverlay(true);
+      });
+      btnClosePrize.addEventListener('click', hidePrizeOverlay);
+
+      // Parpadeo natural ultra-ligero sin requestAnimationFrame constante
+      setInterval(function () {
+        elEyeL.classList.add('blink');
+        elEyeR.classList.add('blink');
+        setTimeout(function () {
+          elEyeL.classList.remove('blink');
+          elEyeR.classList.remove('blink');
+        }, 140);
+      }, 3800);
+
+      function parseTitle(rawTitle) {
+        var t = (rawTitle || '').trim();
+        var m = t.match(/^(.*?)\s*[—\-–]\s*(\$[0-9.,]+.*)$/);
+        if (m) {
+          var pricePart = m[2].trim();
+          var isPromo = /PROMO|OFERTA/i.test(pricePart);
+          var cleanPrice = pricePart.replace(/\s*(PROMO|OFERTA)\s*/i, '').trim();
+          return { name: m[1].trim(), price: cleanPrice, isPromo: isPromo };
+        }
+        var m2 = t.match(/(\$[0-9.,]+)/);
+        return { name: t, price: m2 ? m2[1] : '', isPromo: /PROMO|OFERTA/i.test(t) };
+      }
+
+      function getQrSrc(url) {
+        if (!qrCache[url]) {
+          qrCache[url] = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(url);
+        }
+        return qrCache[url];
+      }
+
+      function preloadNext(nextIdx) {
+        if (!items.length) return;
+        var nextItem = items[nextIdx % items.length];
+        if (!nextItem) return;
+        if (nextItem.mediaUrl && nextItem.mediaType !== 'VIDEO') {
+          var preImg = new Image();
+          preImg.src = nextItem.mediaUrl;
+        }
+        if (nextItem.qrUrl) {
+          var preQr = new Image();
+          preQr.src = getQrSrc(nextItem.qrUrl);
+        }
+      }
+
+      function speak(text) {
+        if (!audioEnabled || !text) return;
+        try {
+          if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+          }
+          elFace.classList.add('speaking');
+          var audio = new Audio('/api/tts?text=' + encodeURIComponent(text));
+          currentAudio = audio;
+          audio.onended = function () { elFace.classList.remove('speaking'); };
+          audio.onerror = function () { elFace.classList.remove('speaking'); };
+          var p = audio.play();
+          if (p && p.catch) {
+            p.catch(function () { elFace.classList.remove('speaking'); });
+          }
+        } catch (e) {
+          elFace.classList.remove('speaking');
+        }
+      }
+
+      function animateProgress(seconds) {
+        elProg.style.transition = 'none';
+        elProg.style.width = '0%';
+        void elProg.offsetWidth;
+        elProg.style.transition = 'width ' + seconds + 's linear';
+        elProg.style.width = '100%';
+      }
+
+      function renderItem(item, position, total) {
+        if (!item) return;
+        var parsed = parseTitle(item.title);
+        var cleanUrl = (item.mediaUrl || '/logo-spa.png').replace(/[\u200B-\u200D\uFEFF\s]/g, '');
+
+        // Limpiar video previo si había
+        var oldVid = elMediaBox.querySelector('video');
+        if (oldVid) oldVid.remove();
+
+        if (item.mediaType === 'VIDEO') {
+          elImg.style.display = 'none';
+          var v = document.createElement('video');
+          v.src = cleanUrl;
+          v.autoplay = true;
+          v.loop = true;
+          v.muted = true;
+          v.playsInline = true;
+          elMediaBox.insertBefore(v, elPrice);
+        } else {
+          elImg.style.display = 'block';
+          elImg.onerror = function () { elImg.src = '/logo-spa.png'; };
+          elImg.src = cleanUrl || '/logo-spa.png';
+        }
+
+        elTitle.textContent = parsed.name || item.title || 'Tratamiento';
+        elDesc.textContent = item.speechText || '';
+        elSpeech.textContent = item.speechText || '';
+
+        if (parsed.price) {
+          elPrice.style.display = 'block';
+          elPrice.textContent = parsed.price;
+          elQrPrice.textContent = parsed.price;
+        } else {
+          elPrice.style.display = 'none';
+          elQrPrice.textContent = 'Consultar';
+        }
+
+        elPromo.className = parsed.isPromo ? 'promo-chip show' : 'promo-chip';
+        elFace.className = 'livi-face ' + (parsed.isPromo ? 'promo' : 'love');
+
+        elQrName.textContent = parsed.name || item.title;
+        var qrUrl = (item.qrUrl && item.qrUrl.trim()) ? item.qrUrl.trim() : (window.location.origin + '/catalogo');
+        elQrImg.src = getQrSrc(qrUrl);
+
+        if (position && total) {
+          elCounter.textContent = 'Producto ' + position + ' / ' + total;
+        } else {
+          elCounter.textContent = 'Destacado en vivo';
+        }
+
+        var secs = Math.max(8, Number(item.durationSeconds) || 16);
+        animateProgress(secs);
+        speak(item.speechText);
+        return secs;
+      }
+
+      function scheduleNext(delaySec) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          isManualShow = false;
+          showNext();
+        }, delaySec * 1000);
+      }
+
+      function showNext() {
+        var activeItems = items.filter(function (it) { return it.active !== false; });
+        if (!activeItems.length) {
+          elTitle.textContent = 'Linda Mamá Spa';
+          elDesc.textContent = 'Agrega tratamientos en el catálogo para verlos aquí automáticamente.';
+          scheduleNext(10);
+          return;
+        }
+        var currentPos = idx % activeItems.length;
+        var item = activeItems[currentPos];
+        idx = (currentPos + 1) % activeItems.length;
+        var secs = renderItem(item, currentPos + 1, activeItems.length);
+        preloadNext(idx);
+        scheduleNext(secs);
+      }
+
+      function loadCatalog(resetAndShow) {
+        fetch('/api/media/list', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.items)) return;
+            items = data.items;
+            if (resetAndShow || !timer) {
+              idx = 0;
+              showNext();
+            }
+          })
+          .catch(function () {
+            setTimeout(function () { loadCatalog(true); }, 4000);
+          });
+      }
+
+      // Cliente STOMP nativo ultra-liviano (0 dependencias externas)
+      function connectWs() {
+        try {
+          var proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+          var ws = new WebSocket(proto + '//' + window.location.host + '/ws-robot');
+          ws.onopen = function () {
+            ws.send('CONNECT\naccept-version:1.2\nheart-beat:0,0\n\n\0');
+          };
+          ws.onmessage = function (ev) {
+            var data = String(ev.data || '');
+            var frames = data.split('\0');
+            for (var i = 0; i < frames.length; i++) {
+              var frame = frames[i].trim();
+              if (!frame) continue;
+              if (frame.indexOf('CONNECTED') === 0) {
+                elWsDot.classList.remove('off');
+                elWsText.textContent = 'En vivo';
+                ws.send('SUBSCRIBE\nid:sub-promo\ndestination:/topic/promo\n\n\0');
+                ws.send('SUBSCRIBE\nid:sub-robot\ndestination:/topic/robot-state\n\n\0');
+              } else if (frame.indexOf('MESSAGE') === 0) {
+                var bodyIdx = frame.indexOf('\n\n');
+                if (bodyIdx === -1) continue;
+                var headers = frame.substring(0, bodyIdx);
+                var bodyStr = frame.substring(bodyIdx + 2).trim();
+                if (!bodyStr) continue;
+                try {
+                  var msg = JSON.parse(bodyStr);
+                  if (headers.indexOf('/topic/promo') >= 0) {
+                    if (msg.action === 'SHOW_ITEM' && msg.item) {
+                      isManualShow = true;
+                      var secs = renderItem(msg.item, null, null);
+                      scheduleNext(Math.max(16, secs));
+                    } else if (msg.action === 'PLAYLIST_UPDATED') {
+                      loadCatalog(false);
+                    }
+                  } else if (headers.indexOf('/topic/robot-state') >= 0) {
+                    if (msg.remoteAction === 'SHOW_PRIZE_QR') {
+                      showPrizeOverlay(true);
+                    } else if (msg.remoteAction === 'HIDE_PRIZE_QR') {
+                      hidePrizeOverlay();
+                    }
+                    if (msg.text) {
+                      elSpeech.textContent = msg.text;
+                      speak(msg.text);
+                    }
+                  }
+                } catch (e) {}
+              }
+            }
+          };
+          ws.onclose = function () {
+            elWsDot.classList.add('off');
+            elWsText.textContent = 'Reconectando...';
+            setTimeout(connectWs, 4000);
+          };
+          ws.onerror = function () {
+            try { ws.close(); } catch (e) {}
+          };
+        } catch (e) {
+          setTimeout(connectWs, 5000);
+        }
+      }
+
+      btnAudio.addEventListener('click', function () {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) {
+          btnAudio.textContent = '🔊 Voz Activa';
+          btnAudio.className = 'pill active';
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+          speak(elSpeech.textContent);
+        } else {
+          btnAudio.textContent = '🔇 Voz Silenciada';
+          btnAudio.className = 'pill';
+          if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+          }
+          elFace.classList.remove('speaking');
+        }
+      });
+
+      btnNext.addEventListener('click', function () {
+        isManualShow = false;
+        showNext();
+      });
+
+      // Arranque inmediato (< 1 segundo)
+      loadCatalog(true);
+      connectWs();
+      startCamera();
+      // Refresco silencioso cada 3 min para mantener precios siempre al día
+      setInterval(function () { if (!isManualShow) loadCatalog(false); }, 180000);
+    })();
+  </script>
+</body>
+</html>
