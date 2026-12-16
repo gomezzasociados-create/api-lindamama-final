@@ -426,19 +426,17 @@
   <div class="prize-overlay" id="prizeOverlay">
     <div class="prize-card">
       <div>
-        <div class="prize-badge">🎁 ¡TE RECONOCÍ! RECLAMA TU PREMIO</div>
-        <h2 class="prize-h2">Escanea el QR y elige tu regalo en Linda Mamá Spa</h2>
-        <ul class="prize-list">
-          <li>🏷️ 50% OFF en cualquier tratamiento</li>
-          <li>🦶 Reflexología Podal</li>
-          <li>💆‍♀️ Masaje Craneal Facial</li>
-        </ul>
+        <div class="prize-badge">✨ GALA NETWORKING 2026 • PREMIO</div>
+        <h2 class="prize-h2">¡Bienvenidos! Escanea el código QR y reclama tu premio</h2>
+        <p style="font-size:19px;line-height:1.5;color:#e2e8f0;">
+          Pregúntame por nuestros tratamientos o escanea el código QR con tu celular para elegir tu regalo al instante por WhatsApp. ¡Gracias por asistir!
+        </p>
       </div>
       <div class="prize-qr-box">
         <div class="prize-qr-frame">
-          <img id="prizeQrImg" src="" alt="QR Premio Linda Mamá Spa" />
+          <img id="prizeQrImg" src="" alt="QR Premio Gala Networking 2026" />
         </div>
-        <div class="qr-cta">📲 ESCANEA Y ELIGE TU PREMIO</div>
+        <div class="qr-cta">📲 ESCANEA Y RECLAMA TU PREMIO</div>
         <button type="button" class="prize-close" id="btnClosePrize">Volver al catálogo</button>
       </div>
     </div>
@@ -496,7 +494,7 @@
         var now = Date.now();
         if (speakGreet && now - lastPrizeGreetMs > 18000) {
           lastPrizeGreetMs = now;
-          var greet = '¡Hola! Bienvenido a Linda Mamá Spa. Escanea el código QR en pantalla y elige tu premio: 50% de descuento en cualquier tratamiento, reflexología podal o masaje craneal facial.';
+          var greet = '¡Bienvenidos a la Gala Networking 2026! Qué alegría recibirte en esta noche especial para conectar, inspirarnos y disfrutar juntos. Pregúntame por nuestros tratamientos o escanea el código QR en pantalla y reclama tu premio. ¡Gracias por asistir!';
           elSpeech.textContent = greet;
           speak(greet);
         }
