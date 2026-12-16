@@ -1,6 +1,6 @@
 // sw.js - Service Worker Ultra-Acelerador + Modo Offline Linda Mamá Spa
-const CACHE_NAME = 'spa-pwa-cache-v16';
-const API_CACHE = 'spa-api-cache-v16';
+const CACHE_NAME = 'spa-pwa-cache-v17';
+const API_CACHE = 'spa-api-cache-v17';
 
 const STATIC_ASSETS = [
   '/',

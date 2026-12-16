@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Reclama tu Premio // Linda Mamá Spa</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #050814 0%, #0b1124 55%, #160a1f 100%);
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .card {
+      width: 100%; max-width: 440px;
+      background: #0a1226;
+      border: 1.5px solid rgba(255, 79, 163, 0.45);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 45px rgba(255, 59, 154, 0.22);
+    }
+    .head { text-align: center; margin-bottom: 20px; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255, 79, 163, 0.18); border: 1px solid rgba(255, 79, 163, 0.45);
+      color: #fbcfe8; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 26px; font-weight: 900; margin-bottom: 6px;
+      background: linear-gradient(90deg, #67e8f9, #ffffff, #f9a8d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 13px; color: #cbd5e1; }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block; font-size: 12px; font-weight: 700; color: #a5f3fc; margin-bottom: 6px;
+    }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      background: #050a16; border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #fff; font-size: 15px; outline: none;
+    }
+    input:focus { border-color: #ff4fa3; }
+    .prizes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .prize-btn {
+      width: 100%; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 14px; border-radius: 15px;
+      background: #050a16; border: 1.5px solid rgba(34, 211, 238, 0.25);
+      color: #fff; transition: border-color 0.15s, background 0.15s;
+    }
+    .prize-btn.active {
+      background: rgba(255, 79, 163, 0.2);
+      border-color: #ff4fa3;
+      box-shadow: 0 0 18px rgba(255, 79, 163, 0.28);
+    }
+    .prize-emoji { font-size: 24px; line-height: 1; }
+    .prize-title { font-size: 15px; font-weight: 800; color: #fff; }
+    .prize-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .err {
+      display: none; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+      background: rgba(244, 63, 94, 0.2); border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3; font-size: 13px;
+    }
+    .err.show { display: block; }
+    .submit-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 14px; cursor: pointer;
+      background: linear-gradient(90deg, #ec4899, #06b6d4);
+      color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 0.05em;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .ok-box {
+      display: none; text-align: center; padding: 20px 16px; border-radius: 18px;
+      background: rgba(16, 185, 129, 0.15); border: 1.5px solid rgba(52, 211, 153, 0.45);
+    }
+    .ok-box.show { display: block; }
+    .ok-icon { font-size: 46px; margin-bottom: 8px; }
+    .ok-title { font-size: 20px; font-weight: 900; color: #d1fae5; margin-bottom: 8px; }
+    .ok-msg { font-size: 14px; color: #ecfdf5; line-height: 1.45; margin-bottom: 12px; }
+    .ok-chip {
+      display: inline-block; padding: 8px 14px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 12px; font-weight: 700; color: #a7f3d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="badge">✨ LINDA MAMÁ SPA • PREMIO</div>
+      <h1>Reclama tu Premio 🎁</h1>
+      <p class="sub">Solo 2 datos y elige el regalo que prefieras</p>
+    </div>
+
+    <div class="ok-box" id="okBox">
+      <div class="ok-icon">✅</div>
+      <div class="ok-title">¡Premio Confirmado!</div>
+      <div class="ok-msg" id="okMsg">Nos comunicaremos contigo por WhatsApp para agendar tu hora. 📲💖</div>
+      <div class="ok-chip" id="okChip"></div>
+    </div>
+
+    <form id="prizeForm">
+      <div class="field">
+        <label for="fullName">1. Nombre completo</label>
+        <input id="fullName" type="text" required placeholder="Ej. María José Pérez" />
+      </div>
+      <div class="field">
+        <label for="whatsapp">2. WhatsApp</label>
+        <input id="whatsapp" type="tel" required placeholder="Ej. +56 9 1234 5678" />
+      </div>
+      <div class="field">
+        <label>3. Elige tu premio</label>
+        <div class="prizes" id="prizeList">
+          <button type="button" class="prize-btn active" data-gift="50% de Descuento en cualquier tratamiento">
+            <span class="prize-emoji">🏷️</span>
+            <div>
+              <div class="prize-title">50% OFF en cualquier tratamiento</div>
+              <div class="prize-sub">Válido en cualquier tratamiento de Linda Mamá Spa</div>
+            </div>
+          </button>
+          <button type="button" class="prize-btn" data-gift="Reflexología Podal">
+            <span class="prize-emoji">🦶</span>
+            <div>
+              <div class="prize-title">Reflexología Podal</div>
+              <div class="prize-sub">Sesión relajante y terapéutica de pies</div>
+            </div>
+          </button>
+          <button type="button" class="prize-btn" data-gift="Masaje Craneal Facial">
+            <span class="prize-emoji">💆‍♀️</span>
+            <div>
+              <div class="prize-title">Masaje Craneal Facial</div>
+              <div class="prize-sub">Alivio profundo de tensión craneal y facial</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="err" id="errBox"></div>
+      <button type="submit" class="submit-btn" id="submitBtn">🎁 RECLAMAR MI PREMIO</button>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      var selectedGift = '50% de Descuento en cualquier tratamiento';
+      var buttons = document.querySelectorAll('.prize-btn');
+      var form = document.getElementById('prizeForm');
+      var errBox = document.getElementById('errBox');
+      var submitBtn = document.getElementById('submitBtn');
+      var okBox = document.getElementById('okBox');
+      var okMsg = document.getElementById('okMsg');
+      var okChip = document.getElementById('okChip');
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function () {
+          for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove('active');
+          this.classList.add('active');
+          selectedGift = this.getAttribute('data-gift');
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errBox.classList.remove('show');
+        var fullName = document.getElementById('fullName').value.trim();
+        var whatsapp = document.getElementById('whatsapp').value.trim();
+        if (!fullName || !whatsapp) {
+          errBox.textContent = 'Por favor completa tu nombre completo y número de WhatsApp.';
+          errBox.classList.add('show');
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registrando...';
+
+        fetch('/api/gala/claim-prize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName: fullName, whatsapp: whatsapp, giftOption: selectedGift })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data || !res.data.success) {
+              throw new Error((res.data && res.data.message) || 'No se pudo registrar tu premio.');
+            }
+            form.style.display = 'none';
+            if (res.data.message) okMsg.textContent = res.data.message;
+            okChip.textContent = 'Premio: ' + res.data.giftOption + ' • Código: #' + res.data.claimId;
+            okBox.classList.add('show');
+          })
+          .catch(function (err) {
+            errBox.textContent = err.message || 'Error de conexión. Intenta nuevamente.';
+            errBox.classList.add('show');
+          })
+          .finally(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🎁 RECLAMAR MI PREMIO';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
