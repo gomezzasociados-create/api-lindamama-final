@@ -3,8 +3,12 @@ package com.gomezsystems.minierp.livi.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gomezsystems.minierp.livi.model.MusicTrack;
 import com.gomezsystems.minierp.livi.model.RadioStateDto;
+import com.gomezsystems.minierp.model.LiviRadioTrack;
+import com.gomezsystems.minierp.repository.LiviRadioTrackRepository;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,6 +42,9 @@ public class RadioStationService {
     private final AtomicInteger duckVolume = new AtomicInteger(15);
     private final AtomicReference<String> currentTrackId = new AtomicReference<>("");
 
+    @Autowired(required = false)
+    private LiviRadioTrackRepository radioTrackRepository;
+
     public RadioStationService(
             ObjectMapper mapper,
             @Value("${robot.music-dir:uploads/livi-music}") String musicDirPath
@@ -45,38 +52,112 @@ public class RadioStationService {
         this.mapper = mapper;
         this.musicDir = Paths.get(musicDirPath).toAbsolutePath().normalize();
         this.stateFile = this.musicDir.resolve("radio.json");
-        initRadioLibrary();
     }
 
+    @PostConstruct
     private void initRadioLibrary() {
         try {
             Files.createDirectories(musicDir);
+        } catch (Exception ignored) {
+        }
+
+        // 1. Cargar pistas permanentes desde PostgreSQL (principalmente enlaces de YouTube)
+        if (radioTrackRepository != null) {
+            try {
+                List<LiviRadioTrack> dbTracks = radioTrackRepository.findAllByOrderByCreatedAtDesc();
+                for (LiviRadioTrack row : dbTracks) {
+                    tracks.add(new MusicTrack(
+                            row.getTrackId(),
+                            row.getTitle(),
+                            row.getSourceType(),
+                            row.getUrl(),
+                            row.isActive()
+                    ));
+                }
+                if (!tracks.isEmpty()) {
+                    log.info("Cargadas {} pistas de radio (YouTube/MP3) desde PostgreSQL.", tracks.size());
+                }
+            } catch (Exception ex) {
+                log.warn("No se pudo leer livi_radio_track desde PostgreSQL: {}", ex.getMessage());
+            }
+        }
+
+        // 2. Combinar con radio.json si existe (y migrar enlaces YouTube faltantes a PostgreSQL)
+        try {
             if (Files.exists(stateFile)) {
                 RadioStateDto loaded = mapper.readValue(stateFile.toFile(), RadioStateDto.class);
-                if (loaded != null && loaded.tracks() != null && !loaded.tracks().isEmpty()) {
+                if (loaded != null) {
                     enabled.set(loaded.enabled());
                     normalVolume.set(clampVol(loaded.normalVolume()));
                     duckVolume.set(clampVol(loaded.duckVolume()));
-                    currentTrackId.set(loaded.currentTrackId() != null ? loaded.currentTrackId() : "");
-                    tracks.addAll(loaded.tracks());
-                    return;
+                    if (loaded.currentTrackId() != null && !loaded.currentTrackId().isBlank()) {
+                        currentTrackId.set(loaded.currentTrackId());
+                    }
+                    if (loaded.tracks() != null) {
+                        for (MusicTrack t : loaded.tracks()) {
+                            boolean exists = tracks.stream().anyMatch(x -> x.id().equals(t.id()));
+                            if (!exists) {
+                                tracks.add(t);
+                                if ("YOUTUBE".equalsIgnoreCase(t.sourceType())) {
+                                    persistTrackToDb(t);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         } catch (Exception ex) {
-            log.warn("No se pudo leer radio.json previo ({}), inicializando pistas base.", ex.getMessage());
+            log.warn("No se pudo leer radio.json previo ({}), continuando.", ex.getMessage());
         }
 
-        // Precargar las pistas MP3 reales existentes en los repositorios de LINDA MAMA SPA y RAICES
-        preloadLocalRepoMp3("c:/proyectos/RAICES/src/main/resources/static/audio_fondo_menu.mp3", "Raíces — Ambiente Botánico");
-        preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music.mp3", "Linda Mamá Spa — Relax 1");
-        preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music2.mp3", "Linda Mamá Spa — Relax 2");
-        preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music3.mp3", "Linda Mamá Spa — Relax 3");
-        preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music4.mp3", "Linda Mamá Spa — Relax 4");
+        // 3. Si no hay ninguna pista, precargar MP3 locales base
+        if (tracks.isEmpty()) {
+            preloadLocalRepoMp3("c:/proyectos/RAICES/src/main/resources/static/audio_fondo_menu.mp3", "Raíces — Ambiente Botánico");
+            preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music.mp3", "Linda Mamá Spa — Relax 1");
+            preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music2.mp3", "Linda Mamá Spa — Relax 2");
+            preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music3.mp3", "Linda Mamá Spa — Relax 3");
+            preloadLocalRepoMp3("c:/proyectos/LINDA MAMÁ SPA/src/main/resources/static/spa-music4.mp3", "Linda Mamá Spa — Relax 4");
+        }
 
-        if (!tracks.isEmpty()) {
+        if (currentTrackId.get().isBlank() && !tracks.isEmpty()) {
             currentTrackId.set(tracks.get(0).id());
         }
         saveStateQuietly();
+    }
+
+    private void persistTrackToDb(MusicTrack track) {
+        if (radioTrackRepository == null || track == null) return;
+        try {
+            Optional<LiviRadioTrack> existing = radioTrackRepository.findByTrackId(track.id());
+            if (existing.isPresent()) {
+                LiviRadioTrack entity = existing.get();
+                entity.setTitle(track.title());
+                entity.setSourceType(track.sourceType());
+                entity.setUrl(track.url());
+                entity.setActive(track.active());
+                radioTrackRepository.save(entity);
+            } else {
+                radioTrackRepository.save(new LiviRadioTrack(
+                        track.id(),
+                        track.title(),
+                        track.sourceType(),
+                        track.url(),
+                        track.active(),
+                        System.currentTimeMillis()
+                ));
+            }
+        } catch (Exception ex) {
+            log.warn("No se pudo guardar pista {} en PostgreSQL: {}", track.id(), ex.getMessage());
+        }
+    }
+
+    private void deleteTrackFromDb(String trackId) {
+        if (radioTrackRepository == null || trackId == null) return;
+        try {
+            radioTrackRepository.findByTrackId(trackId).ifPresent(radioTrackRepository::delete);
+        } catch (Exception ex) {
+            log.warn("No se pudo eliminar pista {} de PostgreSQL: {}", trackId, ex.getMessage());
+        }
     }
 
     private void preloadLocalRepoMp3(String sourcePath, String title) {
@@ -145,6 +226,7 @@ public class RadioStationService {
         );
         tracks.add(0, track);
         currentTrackId.set(track.id());
+        persistTrackToDb(track);
         saveStateQuietly();
         return track;
     }
@@ -189,6 +271,7 @@ public class RadioStationService {
             if (curr.id().equals(id)) {
                 MusicTrack updated = curr.withActive(!curr.active());
                 tracks.set(i, updated);
+                persistTrackToDb(updated);
                 saveStateQuietly();
                 return Optional.of(updated);
             }
@@ -201,6 +284,7 @@ public class RadioStationService {
         if (found.isEmpty()) return false;
         MusicTrack item = found.get();
         tracks.removeIf(t -> t.id().equals(id));
+        deleteTrackFromDb(id);
         if ("MP3".equals(item.sourceType()) && item.url().startsWith("/api/radio/files/")) {
             String fname = item.url().substring("/api/radio/files/".length());
             try {
