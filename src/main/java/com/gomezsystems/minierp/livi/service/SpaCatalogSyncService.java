@@ -131,7 +131,7 @@ public class SpaCatalogSyncService {
     public int syncFromEasyPanel() {
         if (tratamientoRepository != null) {
             try {
-                List<Tratamiento> dbItems = tratamientoRepository.findAll();
+                List<Tratamiento> dbItems = new ArrayList<>(tratamientoRepository.findAll());
                 if (!dbItems.isEmpty()) {
                     // Ordenar: promociones activas primero, luego por ID ascendente
                     dbItems.sort((a, b) -> {

@@ -127,14 +127,19 @@ public class PromoMediaController {
 
     @PostMapping("/auto-mode")
     public Map<String, Object> setAutoMode(@RequestBody Map<String, Boolean> body, HttpServletRequest request) {
-        updatePublicBaseUrlFromRequest(request);
+        String baseUrl = updatePublicBaseUrlFromRequest(request);
         boolean enabled = Boolean.TRUE.equals(body.get("enabled"));
         mediaService.setAutoPromoMode(enabled);
         if (enabled) {
-            spaCatalog.syncFromEasyPanel();
+            List<PromoMediaItem> liveItems = mediaService.getCombinedWithCatalog(spaCatalog.getLivePromoItems(baseUrl));
             broadcastPromo("PLAYLIST_UPDATED", null);
+            broadcastPromo("AUTO_STATE", null);
+            liveItems.stream().filter(PromoMediaItem::active).findFirst().ifPresent(first ->
+                    broadcastPromo("SHOW_ITEM", first)
+            );
+        } else {
+            broadcastPromo("AUTO_STATE", null);
         }
-        broadcastPromo("AUTO_STATE", null);
         return Map.of("autoMode", enabled);
     }
 
